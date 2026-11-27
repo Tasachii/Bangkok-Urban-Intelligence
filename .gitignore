@@ -16,3 +16,6 @@ data/evidence/*rebuild.log
 
 # dbt local anonymous user metadata
 dbt/.user.yml
+
+# Offline citywide extracts and intermediate geometry (large, reproducible files)
+data/citywide/

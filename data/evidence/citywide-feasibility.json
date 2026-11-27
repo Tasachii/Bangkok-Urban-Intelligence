@@ -1,0 +1,569 @@
+{
+  "source": {
+    "file": "thailand-261126.osm.pbf",
+    "bytes": 330964194,
+    "sha256": "ee9594fbd757cdd62baad8682df624c9a10f2778b91c082248f998e5899b4c18",
+    "md5": "11928c3dbcde29e2048859339d32127d",
+    "upstream_timestamp_utc": "2026-11-26T21:21:01Z",
+    "source_url": "https://download.geofabrik.de/asia/thailand/thailand-261126.osm.pbf",
+    "license": "ODbL-1.0",
+    "md5_verified": true
+  },
+  "city": {
+    "osm_relation_id": 92277,
+    "name": "กรุงเทพมหานคร",
+    "admin_level": "4",
+    "iso3166_2": "TH-10",
+    "member_roles": {
+      "outer": 164,
+      "admin_centre": 1,
+      "subarea": 51
+    },
+    "bounds": [
+      100.3278772,
+      13.2191019,
+      100.9386039,
+      13.9551693
+    ]
+  },
+  "official_district_count": 50,
+  "unique_valid_districts": 50,
+  "districts_in_city_subarea_members": 50,
+  "extra_city_subarea_members": [
+    {
+      "osm_relation_id": 11497358,
+      "name": "แขวงห้วยขวาง",
+      "admin_level": "8"
+    }
+  ],
+  "districts": [
+    {
+      "osm_relation_id": 3147280,
+      "name": "เขตคลองสาน",
+      "name_th": "เขตคลองสาน",
+      "name_en": "Khlong San District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019456",
+      "area_km2": 5.960730809177264
+    },
+    {
+      "osm_relation_id": 2997412,
+      "name": "เขตคลองสามวา",
+      "name_th": "เขตคลองสามวา",
+      "name_en": "Khlong Sam Wa District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1740651",
+      "area_km2": 115.00269357184091
+    },
+    {
+      "osm_relation_id": 2938033,
+      "name": "เขตคลองเตย",
+      "name_th": "เขตคลองเตย",
+      "name_en": "Khlong Toei District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1403340",
+      "area_km2": 13.470470531335309
+    },
+    {
+      "osm_relation_id": 2946806,
+      "name": "เขตคันนายาว",
+      "name_th": "เขตคันนายาว",
+      "name_en": "Khan Na Yao District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019432",
+      "area_km2": 25.510145077134844
+    },
+    {
+      "osm_relation_id": 1639286,
+      "name": "เขตจตุจักร",
+      "name_th": "เขตจตุจักร",
+      "name_en": "Chatuchak District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019658",
+      "area_km2": 32.56118384740845
+    },
+    {
+      "osm_relation_id": 3147007,
+      "name": "เขตจอมทอง",
+      "name_th": "เขตจอมทอง",
+      "name_en": "Chom Thong District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019598",
+      "area_km2": 22.289980776284338
+    },
+    {
+      "osm_relation_id": 1639287,
+      "name": "เขตดอนเมือง",
+      "name_th": "เขตดอนเมือง",
+      "name_en": "Don Mueang District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1239362",
+      "area_km2": 37.00212559541921
+    },
+    {
+      "osm_relation_id": 2938031,
+      "name": "เขตดินแดง",
+      "name_th": "เขตดินแดง",
+      "name_en": "Din Daeng District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q113560",
+      "area_km2": 8.458929576103882
+    },
+    {
+      "osm_relation_id": 92069,
+      "name": "เขตดุสิต",
+      "name_th": "เขตดุสิต",
+      "name_en": "Dusit District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1267640",
+      "area_km2": 11.289282519423386
+    },
+    {
+      "osm_relation_id": 2939954,
+      "name": "เขตตลิ่งชัน",
+      "name_th": "เขตตลิ่งชัน",
+      "name_en": "Taling Chan District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1759319",
+      "area_km2": 35.664650007479324
+    },
+    {
+      "osm_relation_id": 2939955,
+      "name": "เขตทวีวัฒนา",
+      "name_th": "เขตทวีวัฒนา",
+      "name_en": "Thawi Watthana District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1972329",
+      "area_km2": 50.0751856238542
+    },
+    {
+      "osm_relation_id": 3147104,
+      "name": "เขตทุ่งครุ",
+      "name_th": "เขตทุ่งครุ",
+      "name_en": "Thung Khru District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1972732",
+      "area_km2": 27.619697049267355
+    },
+    {
+      "osm_relation_id": 3147281,
+      "name": "เขตธนบุรี",
+      "name_th": "เขตธนบุรี",
+      "name_en": "Thon Buri District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q2305621",
+      "area_km2": 8.082974628762111
+    },
+    {
+      "osm_relation_id": 2942282,
+      "name": "เขตบางกอกน้อย",
+      "name_th": "เขตบางกอกน้อย",
+      "name_en": "Bangkok Noi District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q806486",
+      "area_km2": 12.404576292631443
+    },
+    {
+      "osm_relation_id": 2939953,
+      "name": "เขตบางกอกใหญ่",
+      "name_th": "เขตบางกอกใหญ่",
+      "name_en": "Bangkok Yai District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q175236",
+      "area_km2": 6.250610684589323
+    },
+    {
+      "osm_relation_id": 2939952,
+      "name": "เขตบางกะปิ",
+      "name_th": "เขตบางกะปิ",
+      "name_en": "Bang Kapi District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q806445",
+      "area_km2": 27.61711269789785
+    },
+    {
+      "osm_relation_id": 3147313,
+      "name": "เขตบางขุนเทียน",
+      "name_th": "เขตบางขุนเทียน",
+      "name_en": "Bang Khun Thian District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q806447",
+      "area_km2": 124.79070917567255
+    },
+    {
+      "osm_relation_id": 3147455,
+      "name": "เขตบางคอแหลม",
+      "name_th": "เขตบางคอแหลม",
+      "name_en": "Bang Kho Laem District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q806446",
+      "area_km2": 8.438338513096534
+    },
+    {
+      "osm_relation_id": 1639285,
+      "name": "เขตบางซื่อ",
+      "name_th": "เขตบางซื่อ",
+      "name_en": "Bang Sue District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q166236",
+      "area_km2": 12.9437539611911
+    },
+    {
+      "osm_relation_id": 3146412,
+      "name": "เขตบางนา",
+      "name_th": "เขตบางนา",
+      "name_en": "Bang Na District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q806448",
+      "area_km2": 19.051777841209788
+    },
+    {
+      "osm_relation_id": 3147312,
+      "name": "เขตบางบอน",
+      "name_th": "เขตบางบอน",
+      "name_en": "Bang Bon District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q534226",
+      "area_km2": 34.0247534643428
+    },
+    {
+      "osm_relation_id": 2942281,
+      "name": "เขตบางพลัด",
+      "name_th": "เขตบางพลัด",
+      "name_en": "Bang Phlat District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q806453",
+      "area_km2": 11.824396198583438
+    },
+    {
+      "osm_relation_id": 92061,
+      "name": "เขตบางรัก",
+      "name_th": "เขตบางรัก",
+      "name_en": "Bang Rak District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q302711",
+      "area_km2": 3.9380373924286047
+    },
+    {
+      "osm_relation_id": 2938030,
+      "name": "เขตบางเขน",
+      "name_th": "เขตบางเขน",
+      "name_en": "Bang Khen District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q806443",
+      "area_km2": 40.79684464879526
+    },
+    {
+      "osm_relation_id": 2946804,
+      "name": "เขตบางแค",
+      "name_th": "เขตบางแค",
+      "name_en": "Bang Khae District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q225618",
+      "area_km2": 47.84573299992598
+    },
+    {
+      "osm_relation_id": 2946805,
+      "name": "เขตบึงกุ่ม",
+      "name_th": "เขตบึงกุ่ม",
+      "name_en": "Bueng Kum District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1001823",
+      "area_km2": 23.39009039934882
+    },
+    {
+      "osm_relation_id": 92063,
+      "name": "เขตปทุมวัน",
+      "name_th": "เขตปทุมวัน",
+      "name_en": "Pathum Wan District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1025838",
+      "area_km2": 8.16061685645811
+    },
+    {
+      "osm_relation_id": 3146414,
+      "name": "เขตประเวศ",
+      "name_th": "เขตประเวศ",
+      "name_en": "Prawet District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019626",
+      "area_km2": 53.908839418166636
+    },
+    {
+      "osm_relation_id": 92058,
+      "name": "เขตป้อมปราบศัตรูพ่าย",
+      "name_th": "เขตป้อมปราบศัตรูพ่าย",
+      "name_en": "Pom Prap Sattru Phai District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019440",
+      "area_km2": 2.5241643696337506
+    },
+    {
+      "osm_relation_id": 92068,
+      "name": "เขตพญาไท",
+      "name_th": "เขตพญาไท",
+      "name_en": "Phaya Thai District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q999098",
+      "area_km2": 9.246271076997948
+    },
+    {
+      "osm_relation_id": 92053,
+      "name": "เขตพระนคร",
+      "name_th": "เขตพระนคร",
+      "name_en": "Phra Nakhon District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1525441",
+      "area_km2": 5.380172925586219
+    },
+    {
+      "osm_relation_id": 3146642,
+      "name": "เขตพระโขนง",
+      "name_th": "เขตพระโขนง",
+      "name_en": "Phra Khanong District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q473316",
+      "area_km2": 13.174416825549233
+    },
+    {
+      "osm_relation_id": 2946807,
+      "name": "เขตภาษีเจริญ",
+      "name_th": "เขตภาษีเจริญ",
+      "name_en": "Phasi Charoen District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019590",
+      "area_km2": 19.23900907134534
+    },
+    {
+      "osm_relation_id": 3146413,
+      "name": "เขตมีนบุรี",
+      "name_th": "เขตมีนบุรี",
+      "name_en": "Min Buri District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1936178",
+      "area_km2": 59.98520440603637
+    },
+    {
+      "osm_relation_id": 3147456,
+      "name": "เขตยานนาวา",
+      "name_th": "เขตยานนาวา",
+      "name_en": "Yan Nawa District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019651",
+      "area_km2": 12.484681247246709
+    },
+    {
+      "osm_relation_id": 92064,
+      "name": "เขตราชเทวี",
+      "name_th": "เขตราชเทวี",
+      "name_en": "Ratchathewi District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q999170",
+      "area_km2": 7.187923083674219
+    },
+    {
+      "osm_relation_id": 3147008,
+      "name": "เขตราษฎร์บูรณะ",
+      "name_th": "เขตราษฎร์บูรณะ",
+      "name_en": "Rat Burana District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019633",
+      "area_km2": 12.553098267836836
+    },
+    {
+      "osm_relation_id": 3147500,
+      "name": "เขตลาดกระบัง",
+      "name_th": "เขตลาดกระบัง",
+      "name_en": "Lat Krabang District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1806807",
+      "area_km2": 128.30767934492576
+    },
+    {
+      "osm_relation_id": 2938034,
+      "name": "เขตลาดพร้าว",
+      "name_th": "เขตลาดพร้าว",
+      "name_en": "Lat Phrao District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q999094",
+      "area_km2": 21.292903909270933
+    },
+    {
+      "osm_relation_id": 2939956,
+      "name": "เขตวังทองหลาง",
+      "name_th": "เขตวังทองหลาง",
+      "name_en": "Wang Thonglang District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019428",
+      "area_km2": 17.08693502380611
+    },
+    {
+      "osm_relation_id": 2938036,
+      "name": "เขตวัฒนา",
+      "name_th": "วัฒนา",
+      "name_en": "Vadhana District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019417",
+      "area_km2": 12.969527277932782
+    },
+    {
+      "osm_relation_id": 3146643,
+      "name": "เขตสวนหลวง",
+      "name_th": "เขตสวนหลวง",
+      "name_en": "Suan Luang District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019611",
+      "area_km2": 24.367325181346033
+    },
+    {
+      "osm_relation_id": 3146415,
+      "name": "เขตสะพานสูง",
+      "name_th": "เขตสะพานสูง",
+      "name_en": "Saphan Sung District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019420",
+      "area_km2": 27.91147058706975
+    },
+    {
+      "osm_relation_id": 92056,
+      "name": "เขตสัมพันธวงศ์",
+      "name_th": "เขตสัมพันธวงศ์",
+      "name_en": "Samphanthawong District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1972315",
+      "area_km2": 1.4275133997392209
+    },
+    {
+      "osm_relation_id": 3147425,
+      "name": "เขตสาทร",
+      "name_th": "เขตสาทร",
+      "name_en": "Sathon District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q45744",
+      "area_km2": 7.218740443807784
+    },
+    {
+      "osm_relation_id": 2938035,
+      "name": "เขตสายไหม",
+      "name_th": "เขตสายไหม",
+      "name_en": "Sai Mai District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1025969",
+      "area_km2": 43.33832257446523
+    },
+    {
+      "osm_relation_id": 3147501,
+      "name": "เขตหนองจอก",
+      "name_th": "เขตหนองจอก",
+      "name_en": "Nong Chok District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1839285",
+      "area_km2": 238.0007122666184
+    },
+    {
+      "osm_relation_id": 2942283,
+      "name": "เขตหนองแขม",
+      "name_th": "เขตหนองแขม",
+      "name_en": "Nong Khaem District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1019620",
+      "area_km2": 36.22905702910097
+    },
+    {
+      "osm_relation_id": 1639288,
+      "name": "เขตหลักสี่",
+      "name_th": "เขตหลักสี่",
+      "name_en": "Lak Si District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1008352",
+      "area_km2": 22.792880072738665
+    },
+    {
+      "osm_relation_id": 2938032,
+      "name": "เขตห้วยขวาง",
+      "name_th": "เขตห้วยขวาง",
+      "name_en": "Huai Khwang District",
+      "admin_level": "6",
+      "ref": null,
+      "wikidata": "Q1975222",
+      "area_km2": 16.298268891939866
+    }
+  ],
+  "issues": [],
+  "coverage": {
+    "city_area_km2": 1643.5334242495094,
+    "district_union_km2": 1567.3905174344993,
+    "city_not_covered_km2": 76.14290681501323,
+    "district_outside_city_km2": 0.0,
+    "district_overlap_km2": 0.0,
+    "gap_components": [
+      {
+        "area_km2": 76.14064744913372,
+        "bounds": [
+          100.4086003,
+          13.2191019,
+          100.4542534,
+          13.4976619
+        ]
+      },
+      {
+        "area_km2": 0.0022593658795045483,
+        "bounds": [
+          100.578756,
+          13.8871511,
+          100.5794853,
+          13.8876646
+        ]
+      }
+    ]
+  }
+}
