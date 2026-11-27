@@ -2,6 +2,8 @@
 
 A data engineering project that turns a small OpenStreetMap sample of central Bangkok into an interactive transit proximity atlas. Python prepares the data, PostGIS measures geographic distances, and dbt builds and tests a table of nearby points of interest (POIs) for each mapped transit feature. The static dashboard reads only the exported transit table; it does not need a database connection, account or API key.
 
+I was curious about how Bangkok’s transit connects to the everyday places around it. I wanted to use geospatial data to explore that question for myself, while recognizing that proximity alone cannot tell us what makes a good neighborhood.
+
 **Dashboard:** [GitHub Pages](https://tasachii.github.io/bangkok-urban-intelligence/) (available after deployment) · [HTML source](docs/index.html) · [Exported data](docs/data/transit.json)
 
 ![Desktop dashboard showing the transit coordinate map, selected location and aggregate counts](docs/images/dashboard-desktop.png)
