@@ -1,201 +1,173 @@
 # Bangkok Urban Intelligence
 
-A data engineering project that turns OpenStreetMap data into an interactive atlas of Bangkok’s 50 district polygons. Python extracts the data offline from a dated Thailand PBF, PostGIS measures geographic distances and assigns points to districts, and dbt builds and tests district-level counts, densities and transit proximity metrics. The static dashboard reads only the exported district aggregates and simplified map geometry; it needs no database connection, account or API key. The original central Bangkok sample remains available separately.
+An interactive map of Bangkok’s 50 districts that shows where public transport and everyday places are concentrated. Compare districts by the number of mapped transit points, healthcare and education facilities, shops and other places, then explore how close those places are to transit. The dashboard runs in the browser using saved OpenStreetMap data, without an account, API key or live database.
 
-I was curious about how Bangkok’s transit connects to everyday places around it. I started with a small central sample and wanted to see how the pattern changes from district to district. Geospatial data helps me explore that question, not decide which neighborhood is best.
+**Try it now:** [Bangkok district atlas](https://tasachii.github.io/bangkok-urban-intelligence/) · [Original central Bangkok sample](https://tasachii.github.io/bangkok-urban-intelligence/sample.html)
 
-**Citywide district atlas:** [Open the atlas](https://tasachii.github.io/bangkok-urban-intelligence/) (after deployment) · [HTML source](docs/citywide/index.html) · [District data](docs/citywide/data/districts.json)
+![Bangkok district map, selected district details and ranked comparison](docs/citywide/images/desktop.png)
 
-![Citywide atlas showing the 50-district choropleth, selected district and ranking](docs/citywide/images/desktop.png)
-
-[Citywide mobile preview](docs/citywide/images/mobile.png) · [Original central sample](https://tasachii.github.io/bangkok-urban-intelligence/sample.html) · [Sample screenshot](docs/images/dashboard-desktop.png)
+[Mobile preview](docs/citywide/images/mobile.png) · [Original sample screenshot](docs/images/dashboard-desktop.png)
 
 ## Contents
 
-- [Citywide data and analysis](#citywide-data-and-analysis)
-- [Citywide quick start](#citywide-quick-start)
-- [Explore the original central sample](#explore-the-dashboard)
-- [What the data shows](#what-the-data-shows)
-- [Quick start](#quick-start)
-- [Export and preview the dashboard](#export-and-preview-the-dashboard)
-- [Pipeline](#pipeline)
+- [Why this exists](#why-this-exists)
+- [What the atlas shows](#what-the-atlas-shows)
+- [How it works](#how-it-works)
+- [Run locally](#run-locally)
+- [Rebuild the data](#rebuild-the-data)
 - [Tests](#tests)
-- [Continuous integration](#continuous-integration)
-- [Data source and limits](#data-source-and-limits)
+- [Data sources and limitations](#data-sources-and-limitations)
 
-## Citywide data and analysis
+## Why this exists
 
-The district atlas uses the dated [Geofabrik Thailand OSM PBF](https://download.geofabrik.de/asia/thailand/thailand-261126.osm.pbf), with upstream time **2026-11-26 21:21:01 UTC** and verified source checksums. The original full OSM district polygons match all 50 official Thai district names. The broader city relation covers 1,643.53 km², while the district union covers 1,567.39 km². The remaining 76.14 km² is not assigned to districts; no polygons are guessed. Citywide figures are for the district union.
+I was curious about how Bangkok’s transit connects to the places people visit every day. I started with a small area in central Bangkok and wanted to see how the pattern changes across all 50 districts. The goal is to explore those differences, not to decide which neighborhood is best.
 
-| Measure | District-union result |
+## What the atlas shows
+
+- Choose a map metric, select a district and compare its values with the median across all 50 districts.
+- Search by Thai or English district name; filter by count, density or proximity.
+- Compare six categories of everyday places: healthcare, education, food, shopping, public services and recreation.
+- Explore places within or beyond 800 metres of mapped transit. The map counts a place as nearby when it falls within an 800-metre radius of a mapped transit point. Walking distance can be longer.
+
+### Bangkok district atlas (current)
+
+The map uses a Thailand OpenStreetMap extract from Geofabrik, dated **26 November 2026, 21:21:01 UTC**. It includes all 50 OSM district polygons, checked against the official district list.
+
+| Measure | Result |
 | --- | ---: |
-| Verified districts | 50 |
+| Districts | 50 |
 | Mapped transit features | 5,624 |
-| Mapped POI features | 25,434 |
+| Mapped places (points of interest, or POIs) | 25,434 |
+| POIs within 800 m of at least one transit point | 23,476 (92.3%) |
+| POIs beyond that radius | 1,958 (7.7%) |
 | Transit–POI pairs within 800 m | 767,993 |
-| POIs within 800 m of transit | 23,476 (92.3%) |
-| POIs outside that proximity | 1,958 (7.7%) |
-| City-boundary features without a district | 0 |
-| Bbox candidates outside city | 5,747 |
 
-Choose a map metric, search or filter districts, compare ranked values, click a polygon, zoom and inspect category mix, district area, counts and nearby-POI metrics. Show the wider city outline to see the administrative extent beyond the district union. Both Thai and English names come from the OSM relations.
+For example, 248 of 555 mapped POIs in Bang Khun Thian are beyond the radius, compared with 121 of 130 in Nong Chok (93.08%). The number and proportion answer different questions; neither proves inadequate transport service.
 
-The district view makes it possible to ask more useful questions than simply comparing overall totals. Four shortcuts focus on the count and proportion of mapped places beyond 800 m from transit, and on healthcare and education density. Every selected metric is compared with the median across all 50 districts; the proximity panel also shows the pooled citywide proportion. For example, Bang Khun Thian has 248 mapped POIs beyond the radius (of 555), while Nong Chok has 121 of 130 (93.08%). These counts and proportions answer different questions; neither proves unmet demand or inadequate transport. Category densities are approximate counts divided by exported district area. Analysis uses full geometry; only the display polygons are simplified at 15 m. Distance is geodesic within 800 m, not walking access or a population-based indicator.
+The 50 district polygons cover 1,567.39 km². Bangkok’s broader OSM city boundary covers 1,643.53 km², leaving 76.14 km² outside the district polygons. The analysis covers the districts as mapped, without filling in missing geometry. Of 36,805 point candidates, 31,058 were assigned to districts, 5,747 fell outside the city boundary and none fell inside the city but outside the districts.
 
-## Citywide quick start
+### Original central Bangkok sample
 
-The independent pipeline uses the existing project-scoped PostGIS service, its own `citywide_raw` schema and `citywide_analytics` dbt models. Follow the dated download/checksum and boundary extraction commands in [CITYWIDE.md](CITYWIDE.md), then run:
+The earlier transit-point dashboard uses a separate Overpass API snapshot from **27 November 2026, 09:53:59 UTC**. It covers a small rectangle in central Bangkok (`13.73–13.76°N, 100.50–100.53°E`). Select a transit point to see nearby place counts by category and the distance to its nearest mapped POI.
 
-```bash
-.venv/bin/python -m pip install -r scripts/citywide/requirements.txt
-make -f citywide/Makefile extract PYTHON=.venv/bin/python
-make db-up
-make -f citywide/Makefile load PYTHON=.venv/bin/python
-make -f citywide/Makefile build
-make -f citywide/Makefile export PYTHON=.venv/bin/python
-python -m http.server 8080 --bind 127.0.0.1 --directory docs
-```
-
-Open `http://127.0.0.1:8080/` to explore all 50 districts. The original sample is at `/sample.html`. The raw PBF is about 316 MB and stays outside Git; no repeated public Overpass requests are needed. The citywide build passed 5 models and 28 dbt tests twice; raw and mart fingerprints matched. The committed public data contains 50 district aggregates only, not individual nearby POI or transit records. See [citywide schema, verification and limitations](CITYWIDE.md) for exact results.
-
-## Explore the dashboard
-
-The following controls and results describe the original central Bangkok sample, which remains independently reproducible.
-
-- Select a transit point on the map or in the location list to see its total and category counts, coordinates and nearest mapped POI.
-- Change the map colour by healthcare, education, food, shopping, public services, recreation or all POIs.
-- Filter by minimum count, search by name or OSM ID, sort locations and zoom around the selected point.
-- Download the aggregate JSON. The map uses a coordinate grid rather than an external street basemap and works without a third-party tile service.
-
-The radius is 800 metres measured along the WGS84 spheroid. The dashed ring is an illustration, not a walking or driving service area.
-
-## What the data shows
-
-The dashboard uses a saved actual Overpass response with OSM base time **2026-11-27 09:53:59 UTC**. The study area is `13.73–13.76°N, 100.50–100.53°E`, a small rectangle in central Bangkok.
-
-| Measure | Saved sample |
+| Measure | Original sample |
 | --- | ---: |
 | Source elements | 2,773 |
-| Accepted OSM features | 2,760 |
-| Quarantined representative points | 13 |
-| Mapped transit features | 311 |
-| Mapped POIs | 2,449 |
+| Accepted mapped features | 2,760 |
+| Excluded representative points | 13 |
+| Transit features | 311 |
+| POIs | 2,449 |
 | Transit–POI pairs within 800 m | 123,556 |
-| POIs per transit feature, min–max | 21–755 |
+| POIs per transit feature (min–max) | 21–755 |
 
-The 123,556 pairs are not unique places: a POI can be near several transit features. These observations describe the saved sample, not the whole city.
+These are sample-area results, not figures for all of Bangkok. A POI can form a pair with more than one transit point in either dashboard.
 
-## Quick start
+## How it works
 
-Requirements: Python 3.11 or 3.12, Docker Engine with Compose and internet access for a new real-data fetch. The offline Python tests and fixture do not need Docker or network access.
+**Stack** — Python · PostgreSQL/PostGIS · dbt · Docker Compose · HTML/CSS/JavaScript · GitHub Pages
+
+| Stage | District atlas | Original central sample |
+| --- | --- | --- |
+| Source | Geofabrik Thailand OSM PBF file | Bounded Overpass JSON response |
+| Python | Extract district boundaries and relevant features from the downloaded file | Normalize features and record excluded rows |
+| PostGIS | Assign points to district polygons | Load the current sample snapshot |
+| dbt | Measure proximity and build one summary per district | Build one summary per transit feature |
+| Public export | [District aggregates and simplified geometry](docs/citywide/data/districts.json) | [Transit-point aggregates](docs/data/transit.json) |
+| Dashboard | [District map](docs/citywide/index.html) | [Central sample map](docs/sample.html) |
+
+The two pipelines use separate database schemas. PostGIS uses full district polygons to assign points, including points on a district boundary; ties go to the lowest OSM district relation ID. Spatial indexes narrow down the distance calculations, and pairs at exactly 800 metres are included. Only the display geometry is simplified, at 15 metres.
+
+Each loader verifies the batch manifest and artifact hashes before replacing its current snapshot in a transaction. Repeating an identical load does not create duplicate rows, and the same verified data produces identical export bytes. The dashboard reads the saved aggregate JSON rather than querying PostGIS directly. Neither export publishes individual POI records; the district atlas also omits individual transit records.
+
+## Run locally
+
+To view the saved dashboards, only Python and a browser are needed. From the project directory:
+
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
+```
+
+Open [localhost:8080](http://127.0.0.1:8080/) for the district atlas or [localhost:8080/sample.html](http://127.0.0.1:8080/sample.html) for the original sample. No source download or database setup is required to view them. Use a different free port if necessary.
+
+## Rebuild the data
+
+Requirements: Python 3.11 or 3.12, Docker Engine with Compose, and internet access to install dependencies or download new OSM data. The following setup uses Python 3.11 on macOS/Linux:
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
-make test
-make lint
-make fixture
 make db-up
+```
+
+The Compose database uses local port `55432`. If occupied, choose an unused mapping. `make db-down` stops the project without deleting its data volume.
+
+### District atlas: Geofabrik PBF
+
+Follow the [dated download and checksum instructions](CITYWIDE.md#reproduce-the-boundary-check) for the approximately 316 MB Thailand extract. Keep the PBF and its checksum file locally. They are not committed to Git, and a newer extract may produce different results.
+
+```bash
+python -m pip install -r scripts/citywide/requirements.txt
+make -f citywide/Makefile boundaries PYTHON=python
+make -f citywide/Makefile extract PYTHON=python
+make -f citywide/Makefile load PYTHON=python
+make -f citywide/Makefile build
+make -f citywide/Makefile export PYTHON=python
+python scripts/citywide/export.py --check
+```
+
+The full extraction runs offline after the download. [Citywide documentation](CITYWIDE.md) describes the source checksums, spatial rules, schema, repeat-load results and export.
+
+### Original sample: Overpass
+
+To check the sample pipeline without fetching real data, use the small synthetic fixture:
+
+```bash
+make fixture PYTHON=python
 make load-fixture
 make dbt-build
 make snapshot-stats
 ```
 
-The offline fixture is synthetic, with seven input elements, three accepted features and four rejected elements. It produces one transit row with two nearby POIs. It is never used as real Bangkok evidence.
+The fixture has seven input elements, three accepted features and four rejected elements. It produces one transit row with two nearby POIs. It is for testing only and cannot be exported as actual Bangkok data.
 
-To load actual OSM data instead:
+To fetch a new real snapshot and rebuild the original sample dashboard:
 
 ```bash
-make real                 # fetch a bounded Overpass response
-# Or: make cached-real    # replay data/raw/osm_overpass.json if already downloaded
+make real PYTHON=python
 make load-real
 make dbt-build
-make snapshot-stats
-```
-
-For a deliberate one-off fetch from the other allowlisted public Overpass instance, use:
-
-```bash
-make real OVERPASS_ENDPOINT=https://overpass.private.coffee/api/interpreter
-```
-
-The default remains `https://overpass-api.de/api/interpreter`. Both are listed in the [OpenStreetMap Overpass API instance list](https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances) and serve OSM data. A run uses only the selected endpoint; it never switches servers automatically or uses another server to bypass a rate limit.
-
-Each new download saves `osm_overpass.json.source.json` beside the raw response, with the exact selected endpoint, raw SHA-256 and retrieval time. Keep both files when copying a cache. `make cached-real` verifies that receipt against the raw bytes; older caches without a receipt can reuse their original matching manifest at `data/evidence/actual_manifest.json`. A missing or mismatched provenance record is rejected, rather than guessing the endpoint. Fixtures continue to have no OSM endpoint or retrieval time.
-
-The saved raw response and normalized work files are excluded from Git. A fresh fetch may produce different counts or encounter an Overpass rate limit or gateway error. The fetch makes at most three attempts for HTTP 429, 502, 503 and 504 or network timeouts, waiting 10 then 20 seconds by default. A valid `Retry-After` can extend either wait to 60 seconds; if the server asks for longer, the fetch stops rather than retrying too early. Other HTTP or response-validation failures stop immediately. Exhausted retries fail the command without replacing the existing snapshot files.
-
-The database uses the local Compose project `bangkok-urban-intelligence`, port `127.0.0.1:55432`; choose an unused mapping if that port is occupied. `make db-down` stops this project without removing its volume.
-
-## Export and preview the dashboard
-
-After loading the actual source and successfully building dbt:
-
-```bash
 python scripts/export_dashboard.py
 python scripts/export_dashboard.py --check
-python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-Open [http://127.0.0.1:8080/sample.html](http://127.0.0.1:8080/sample.html). Use a different free port if needed. The export reads the actual mart and its lineage without changing the database. It rejects a synthetic or stale snapshot and verifies counts, bounds and the fields allowed in the public data. The same verified batch produces identical export bytes. Re-normalizing with changed source code creates a new batch identity even when the feature counts match.
-
-GitHub Pages serves `docs/` from the `main` branch. The page uses relative assets, so it also works at the repository subpath. The public JSON contains only transit identities, names, positions, counts by category, nearest POI distances and summary metadata. No individual POI rows or raw tags are exported.
-
-## Pipeline
-
-```text
-Overpass JSON / synthetic fixture
-        │
-        ▼
-Python normalization + quarantine + SHA-256 manifest
-        │ verify artifacts and batch identity
-        ▼
-PostGIS raw snapshot + batch manifests
-        │ indexed geography join, inclusive distance <= 800 m
-        ▼
-dbt staging view and transit-proximity table
-        │ read-only allowlisted export
-        ▼
-Static HTML / CSS / JavaScript dashboard + aggregate JSON
-```
-
-| Layer | Grain |
-| --- | --- |
-| `raw.osm_features` | One current row per OSM element, with a WGS84 point and batch ID |
-| `raw.ingestion_batches` | One verified manifest per batch |
-| `analytics_staging.stg_osm_features` | One current feature with a geography representation |
-| `analytics_marts.fct_transit_accessibility` | One transit feature and its nearby POI counts |
-| `docs/data/transit.json` | One published aggregate row per transit feature, with snapshot metadata |
-
-The loader treats every input as a complete bounded snapshot. A verified new snapshot replaces obsolete keys, updates shared keys and adds new ones in one transaction; an identical replay leaves rows and timestamps unchanged. It checks the manifest, normalized and quarantine hashes, counts and bounds before writing. Always run dbt after loading a different snapshot. See [pipeline verification and reproducibility](DEV_HANDOFF.md) for the column descriptions, batch lineage, commands and measured evidence.
+Use `make cached-real PYTHON=python` instead of `make real` if a saved response and its matching source receipt or original manifest are available. The default Overpass endpoint is `https://overpass-api.de/api/interpreter`; `OVERPASS_ENDPOINT=https://overpass.private.coffee/api/interpreter` explicitly selects the alternate. There is no automatic switching. Transient server errors and timeouts have bounded retries; if all attempts fail, the command reports an error and leaves the previous snapshot intact. Fresh responses may change the counts.
 
 ## Tests
 
+Run these commands from the activated Python environment. The browser checks require Node 22+ and Chrome/Chromium; set `CHROME_BIN` if the browser is installed at a different path.
+
 | Check | Command |
 | --- | --- |
-| Python unit tests and lint | `make test` · `make lint` |
-| Project database snapshot and lineage test | `make integration-test` (writes synthetic fixtures) |
-| Data quality and spatial checks | `make dbt-build` |
-| Public export contract | `python -m unittest discover -s scripts -p 'test_*.py'` |
-| Compare export with current actual mart | `python scripts/export_dashboard.py --check` |
-| Browser interaction and responsive layout | `node scripts/check_dashboard.mjs` (Node 22+ and Chrome; set `CHROME_BIN` if needed) |
+| Python tests and lint | `make test PYTHON=python` · `make lint PYTHON=python` |
+| Citywide public data and sample export contracts | `python -m unittest discover -s scripts -p 'test_*.py'` |
+| Original sample PostGIS integration | `make integration-test PYTHON=python` |
+| Original sample dbt models and data tests | `make dbt-build` |
+| District atlas dbt models and data tests | `make -f citywide/Makefile build` |
+| District atlas browser interactions | `node scripts/citywide/check_dashboard.mjs` |
+| Original sample browser interactions | `node scripts/check_dashboard.mjs` |
 
-The pipeline at commit `c0044dbb5699d99ff4119a42ce3144699ce1b06c` passed independent verification: 22 Python/PostGIS tests and eight dbt builds, each with two models and 29 data tests. This included a fresh source fetch, a clean database rebuild, exact radius-boundary checks, snapshot overlap/replay, failed publication and lineage verification. The integration test changes the database; reload the intended snapshot and rebuild dbt afterward.
+The opt-in PostGIS integration test replaces the original sample data with test snapshots; reload the intended sample and rebuild dbt afterward. The citywide dbt build passed five models and 28 data tests twice against the actual Thailand PBF, with identical raw and mart fingerprints.
 
-The original sample has eight export contract tests and an isolated Chrome browser smoke test. The citywide path adds seven optional local Python checks, three public-data checks and a separate browser smoke test: `node scripts/citywide/check_dashboard.mjs`. See [publication notes](PUBLICATION_HANDOFF.md) for the current dashboard checks, and [pipeline evidence](data/evidence/README.md) for recorded run outputs.
+[GitHub Actions](https://github.com/tasachii/bangkok-urban-intelligence/actions) runs offline tests, lint, the sample fixture through PostGIS and dbt, and checks both public data contracts without downloading the large PBF. An optional manual CI run can fetch a fresh bounded Overpass response and check a temporary sample export; it does not publish new data. See [the workflow](.github/workflows/ci.yml) and [recorded test results](data/evidence/README.md) for details.
 
-## Continuous integration
+## Data sources and limitations
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatches. It checks both static exports and JavaScript syntax without downloading a large PBF. The full citywide extraction and dbt verification run locally. It uses a standard Ubuntu runner with Python 3.11, Node 22 and a temporary Docker Compose database. It checks the Python tests and lint, export contract and JavaScript syntax, the PostGIS load test, the dbt fixture and repeated snapshot results. It also verifies that the dashboard export refuses synthetic data. The workflow removes its own database volume and containers at the end of each run.
+Both dashboards use [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The 50-district atlas uses the [Geofabrik Thailand extract](https://download.geofabrik.de/asia/thailand.html); the original central sample uses the [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API). The [BMA district dataset](https://data.go.th/th/dataset/50) and [public district list](https://policy.bangkok.go.th/genseal/site/index2569) were used to check the number and names of districts, not to supply geometry. The BMA dataset does not specify a license, so the published boundaries come from OSM.
 
-For a fresh real-data check, open **Actions → CI → Run workflow**, select `refresh_real_osm`, and choose `overpass_endpoint` (the default or the listed alternate). This optional check fetches the bounded Overpass sample, loads it and verifies a temporary aggregate export and its recorded endpoint. It does not replace the published JSON or commit changes. Network access and Overpass availability can affect this manual check. If the bounded retries are exhausted, the run fails honestly; routine CI uses the offline fixture instead. Run the Chrome smoke test locally for the full browser interaction checks.
+- Counts reflect what is mapped and tagged in OSM, not necessarily the number of distinct facilities. Ways and relations use representative centre points, not entrances or entire facility shapes.
+- Radius measurements use geographic distance, not the road network, actual walking time or transport schedules.
+- The district atlas includes pairs across district borders, but both points must be inside the district polygons. The central sample has a much smaller boundary, so places outside its rectangle can be missed near the edge.
+- Neither dashboard measures population coverage, safety, rent, service quality or current transit conditions. These are fixed snapshots, not real-time data or objective livability rankings.
 
-## Data source and limits
-
-The saved public dashboard uses data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), queried through the [default Overpass API](https://overpass-api.de/api/interpreter). The derived aggregate data is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); see [data license](docs/data/LICENSE.txt).
-
-- Counts depend on what is mapped and how it is tagged. Several OSM elements can describe one real-world facility.
-- POIs outside the sample are not available, so counts near its boundary can be low. Ways and relations use representative centre points rather than complete geometries.
-- Distance is inclusive `ST_Distance <= 800 m`, not a route or actual walking time. There is no road, safety, rent, traffic, population or service-frequency data.
-- This is a static, bounded OSM proximity indicator, **not an objective livability ranking** or a current city-wide estimate.
+The published OSM-derived data is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the [district data license](docs/citywide/data/LICENSE.txt) and [sample data license](docs/data/LICENSE.txt).
