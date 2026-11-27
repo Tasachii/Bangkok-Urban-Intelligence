@@ -75,7 +75,9 @@ make dbt-build
 make snapshot-stats
 ```
 
-The saved raw response and normalized work files are excluded from Git. A fresh fetch may produce different counts or encounter an Overpass rate limit. The database uses the local Compose project `bangkok-urban-intelligence`, port `127.0.0.1:55432`; choose an unused mapping if that port is occupied. `make db-down` stops this project without removing its volume.
+The saved raw response and normalized work files are excluded from Git. A fresh fetch may produce different counts or encounter an Overpass rate limit or gateway error. The fetch makes at most three attempts for HTTP 429, 502, 503 and 504 or network timeouts, waiting 10 then 20 seconds by default. A valid `Retry-After` can extend either wait to 60 seconds; if the server asks for longer, the fetch stops rather than retrying too early. Other HTTP or response-validation failures stop immediately. Exhausted retries fail the command without replacing the existing snapshot files.
+
+The database uses the local Compose project `bangkok-urban-intelligence`, port `127.0.0.1:55432`; choose an unused mapping if that port is occupied. `make db-down` stops this project without removing its volume.
 
 ## Export and preview the dashboard
 
@@ -87,7 +89,7 @@ python scripts/export_dashboard.py --check
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). Use a different free port if needed. The export reads the actual mart and its lineage without changing the database. It rejects a synthetic or stale snapshot and verifies counts, bounds and the fields allowed in the public data. The same source produces identical export bytes.
+Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). Use a different free port if needed. The export reads the actual mart and its lineage without changing the database. It rejects a synthetic or stale snapshot and verifies counts, bounds and the fields allowed in the public data. The same verified batch produces identical export bytes. Re-normalizing with changed source code creates a new batch identity even when the feature counts match.
 
 GitHub Pages serves `docs/` from the `main` branch. The page uses relative assets, so it also works at the repository subpath. The public JSON contains only transit identities, names, positions, counts by category, nearest POI distances and summary metadata. No individual POI rows or raw tags are exported.
 
@@ -138,7 +140,7 @@ The dashboard adds eight export contract tests and an isolated Chrome browser sm
 
 The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatches. It uses a standard Ubuntu runner with Python 3.11, Node 22 and a temporary Docker Compose database. It checks the Python tests and lint, export contract and JavaScript syntax, the PostGIS load test, the dbt fixture and repeated snapshot results. It also verifies that the dashboard export refuses synthetic data. The workflow removes its own database volume and containers at the end of each run.
 
-For a fresh real-data check, open **Actions → CI → Run workflow** and select `refresh_real_osm`. This optional check fetches the bounded Overpass sample, loads it and verifies a temporary aggregate export. It does not replace the published JSON or commit changes. Network access and Overpass availability can affect this manual check; routine CI uses the offline fixture instead. Run the Chrome smoke test locally for the full browser interaction checks.
+For a fresh real-data check, open **Actions → CI → Run workflow** and select `refresh_real_osm`. This optional check fetches the bounded Overpass sample, loads it and verifies a temporary aggregate export. It does not replace the published JSON or commit changes. Network access and Overpass availability can affect this manual check. If the bounded retries are exhausted, the run fails honestly; routine CI uses the offline fixture instead. Run the Chrome smoke test locally for the full browser interaction checks.
 
 ## Data source and limits
 

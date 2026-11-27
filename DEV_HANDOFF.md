@@ -56,7 +56,9 @@ The actual response came from the [Overpass interpreter](https://overpass-api.de
 | Actual normalized JSONL | `9944efd4a2bcdd24a2363620fa7c8f21e018f2b0f88bf1ecdf0b36180fde4385` |
 | Actual quarantine JSONL | `62f90921d9fab32169106af60432c2b99cee954dc10fb05399be03b2538cc6fd` |
 | Standard fixture source | `2b9d5782705e063295332ce367fd2b299d95dccdb61b3a942da0efcb03fb7ca2` |
-| Normalizer source code | `2f36784b72d60cf512d07d16b8b02498918959afe35fc7db65812ec6ba0dd042` |
+| Normalizer source code for the saved batch | `2f36784b72d60cf512d07d16b8b02498918959afe35fc7db65812ec6ba0dd042` |
+
+The saved dashboard remains tied to the normalizer fingerprint above. The later retry update changes the code fingerprint, so a new normalization of identical raw bytes will have a new batch ID. It does not change the saved export or the classification and spatial logic.
 
 Each manifest records the source kind, filename, URL, source generator, license ID/reference, attribution, upstream and retrieval times, normalization time, bounds, source and output hashes, counts, pipeline version, normalizer hash and batch ID. Fixture OSM metadata is null. The batch identity hashes canonical content fields rather than volatile timestamps or paths. The database retains the first verified manifest per batch; all current raw and mart rows refer to it.
 

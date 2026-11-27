@@ -1,0 +1,44 @@
+Overpass transient fetch verification
+
+Hosted run: 46020702287, manual workflow dispatch, commit edf4e65.
+At 2026-11-27T14:59:38.783Z, make real failed at the Overpass POST urlopen call with HTTP Error 502: Bad Gateway. The workflow step exited 2.
+Read-only gh run view confirmed: Python tests/lint, dashboard checks, PostGIS integration, repeated fixture/dbt build, synthetic export rejection and Compose cleanup all succeeded. Only the manual real-source step failed.
+Read-only gh run list --workflow ci.yml --event workflow_dispatch --limit 5 showed this one manual run; there is no evidence of persistent inaccessibility yet. No extra live requests were sent during this developer pass.
+
+Initial mocked regression run before implementing retries: 13 failed, 11 passed. Failures were immediate transient exceptions or missing retry behavior.
+
+$ PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_fetch_retry.py
+..........................                                               [100%]
+26 passed in 0.10s
+
+$ make test PYTHON=.venv/bin/python
+PYTHONPATH=src .venv/bin/python -m pytest -q
+...............................................s                         [100%]
+47 passed, 1 skipped in 0.13s
+
+$ make lint PYTHON=.venv/bin/python
+PYTHONPATH=src .venv/bin/python -m ruff check src tests
+All checks passed!
+
+$ python3.11 -m unittest discover -s scripts -p test_*.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.014s
+
+OK
+
+$ .venv/bin/python -m ruff check scripts
+All checks passed!
+
+$ actionlint .github/workflows/ci.yml
+
+$ docker compose config --quiet
+
+$ python3.11 scripts/export_dashboard.py --check
+Verified 311 transit rows, 123556 transit–POI pairs; 74359 bytes.
+
+$ shasum -a 256 src/bangkok_urban/ingest.py docs/data/transit.json
+9af75b9fcda7bfdad3323cfc4c4d0a2d00f8a4181b25f122636cda0560538f4f  src/bangkok_urban/ingest.py
+8dfbbea7f3db8bb2343e11b7fd8cefe5d1c1b84eaa5cbaad46c8cf08d3c030d4  docs/data/transit.json
+
+The normalizer code fingerprint changes with retry behavior; the historical saved batch and public JSON remain unchanged. The current database was checked read-only, not reloaded. Hosted execution of the retry update is pending; no successful fresh live fetch is claimed.

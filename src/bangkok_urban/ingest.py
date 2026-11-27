@@ -3,11 +3,15 @@
 import argparse
 import json
 import ssl
+import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
+from time import sleep
 from typing import Any
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -18,6 +22,9 @@ from bangkok_urban.batch import batch_identity, publish_batch, sha256
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 USER_AGENT = f"bangkok-urban-intelligence/{__version__} (educational portfolio project)"
+RETRYABLE_HTTP_STATUS = frozenset({429, 502, 503, 504})
+RETRY_BACKOFF_SECONDS = (10, 20)
+MAX_RETRY_DELAY_SECONDS = 60
 
 
 @dataclass(frozen=True)
@@ -214,6 +221,58 @@ def run_ingestion(
     return manifest_data
 
 
+def _retry_after_seconds(value: str | None) -> float:
+    if not value:
+        return 0
+    value = value.strip()
+    if value.isascii() and value.isdecimal():
+        return float(value)
+    try:
+        retry_time = parsedate_to_datetime(value)
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    # Older HTTP-date formats may omit the timezone; HTTP dates are in UTC.
+    if retry_time.tzinfo is None:
+        retry_time = retry_time.replace(tzinfo=UTC)
+    return max(0, (retry_time - datetime.now(UTC)).total_seconds())
+
+
+def _request_overpass(request: Request, tls_context: ssl.SSLContext) -> bytes:
+    attempts = len(RETRY_BACKOFF_SECONDS) + 1
+    for attempt, backoff in enumerate((*RETRY_BACKOFF_SECONDS, None), start=1):
+        try:
+            with urlopen(request, timeout=90, context=tls_context) as response:
+                return response.read()
+        except (URLError, TimeoutError) as error:
+            retry_after = 0
+            if isinstance(error, HTTPError):
+                retryable = error.code in RETRYABLE_HTTP_STATUS
+                reason = f"HTTP {error.code}"
+                if retryable and error.headers:
+                    retry_after = _retry_after_seconds(error.headers.get("Retry-After"))
+                error.close()
+            else:
+                retryable = isinstance(error, TimeoutError) or (
+                    isinstance(error, URLError) and isinstance(error.reason, TimeoutError)
+                )
+                reason = "network timeout"
+            if not retryable or backoff is None:
+                raise
+            delay = max(backoff, retry_after)
+            if delay > MAX_RETRY_DELAY_SECONDS:
+                print(
+                    f"Overpass {reason}: Retry-After exceeds {MAX_RETRY_DELAY_SECONDS}s; stopping.",
+                    file=sys.stderr,
+                )
+                raise
+            print(
+                f"Overpass attempt {attempt}/{attempts} failed ({reason}); retrying in {delay:g}s.",
+                file=sys.stderr,
+            )
+            sleep(delay)
+    raise AssertionError("unreachable retry loop")
+
+
 def fetch_overpass(destination: Path, bbox: BBox) -> None:
     filters = """
       nwr[public_transport];
@@ -232,8 +291,7 @@ def fetch_overpass(destination: Path, bbox: BBox) -> None:
     )
     destination.parent.mkdir(parents=True, exist_ok=True)
     tls_context = ssl.create_default_context(cafile=certifi.where())
-    with urlopen(request, timeout=90, context=tls_context) as response:
-        response_bytes = response.read()
+    response_bytes = _request_overpass(request, tls_context)
     payload = json.loads(response_bytes)
     if (
         not isinstance(payload, dict)
