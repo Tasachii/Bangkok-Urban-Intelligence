@@ -1,0 +1,47 @@
+Citywide dashboard and local regression checks
+
+$ node scripts/citywide/check_dashboard.mjs --screenshots
+PASS: 50 district paths and rows, exact totals/time, pointer and keyboard selection, metric/threshold/search/sort/reset, zoom, wider city outline, desktop and 768/390/320 px layouts; no console errors or failed resources.
+
+$ node scripts/check_dashboard.mjs
+PASS: 311 markers/rows, actual pointer selection, keyboard selection, zoom, category and threshold filter, ID search, empty state, reset, source time, totals, favicon HTTP 200, desktop/390px/320px layouts; no console errors or failed resources.
+
+$ node --check docs/citywide/app.js; node --check scripts/citywide/check_dashboard.mjs
+
+$ .venv/bin/python -m unittest discover -s scripts/citywide -p test_*.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.022s
+
+OK
+
+$ python3.11 -m unittest discover -s scripts -p test_*.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.016s
+
+OK
+
+$ make test PYTHON=.venv/bin/python; make lint PYTHON=.venv/bin/python
+PYTHONPATH=src .venv/bin/python -m pytest -q
+...............................................................s         [100%]
+63 passed, 1 skipped in 0.22s
+PYTHONPATH=src .venv/bin/python -m ruff check src tests
+All checks passed!
+
+$ .venv/bin/python -m ruff check scripts
+All checks passed!
+
+$ actionlint .github/workflows/ci.yml
+
+$ .venv/bin/python scripts/citywide/export.py --check
+Verified 50 district aggregates; 117,519 bytes.
+
+$ python3.11 scripts/export_dashboard.py --check
+Verified 311 transit rows, 123556 transit–POI pairs; 74359 bytes.
+
+$ diff -u data/evidence/citywide-stats-1.txt data/evidence/citywide-stats-2.txt
+
+$ shasum -a 256 docs/citywide/data/districts.json docs/data/transit.json
+8ef1b3bb0ad0da44788131e2105d8a8e633f56ab1925bba989a984b2881455ac  docs/citywide/data/districts.json
+8dfbbea7f3db8bb2343e11b7fd8cefe5d1c1b84eaa5cbaad46c8cf08d3c030d4  docs/data/transit.json

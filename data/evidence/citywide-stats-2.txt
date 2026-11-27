@@ -1,9 +1,9 @@
-                             batch_id                             |    upstream_time     |                          source_sha256                           
+                             batch_id                             |    upstream_time     |                          source_sha256
 ------------------------------------------------------------------+----------------------+------------------------------------------------------------------
  371af889f07b855e4acae4481fcd1d8b13ec400c0dd9d60d6c518804a0c95c21 | 2026-11-26T21:21:01Z | ee9594fbd757cdd62baad8682df624c9a10f2778b91c082248f998e5899b4c18
 (1 row)
 
-    status    | feature_type | count 
+    status    | feature_type | count
 --------------+--------------+-------
  assigned     | poi          | 25434
  assigned     | transit      |  5624
@@ -11,17 +11,17 @@
  outside_city | transit      |  1791
 (4 rows)
 
- candidates | unique_keys | border_ties 
+ candidates | unique_keys | border_ties
 ------------+-------------+-------------
       36805 |       36805 |           4
 (1 row)
 
- districts | transit |  poi  | healthcare | education | food | shopping | public_service | recreation | pairs  | poi_near_transit | transit_with_poi |  area_km2   
+ districts | transit |  poi  | healthcare | education | food | shopping | public_service | recreation | pairs  | poi_near_transit | transit_with_poi |  area_km2
 -----------+---------+-------+------------+-----------+------+----------+----------------+------------+--------+------------------+------------------+-------------
         50 |    5624 | 25434 |        687 |       966 | 7090 |     9726 |            183 |       6782 | 767993 |            23476 |             5575 | 1567.390517
 (1 row)
 
-       layer       | rows  |              digest              
+       layer       | rows  |              digest
 -------------------+-------+----------------------------------
  district_summary  |    50 | a0eb31257cc39b4f2451563a19a7c1cd
  raw_districts     |    50 | 4c459d2a5e07cfe9b9189a34bcd92c78
@@ -30,4 +30,3 @@
  poi_coverage      | 25434 | d7bc67ae8817ad0289bbe56a8ad0ec5c
  assignment        | 36805 | 988f1b71bdfb293b9018254001a11101
 (6 rows)
-

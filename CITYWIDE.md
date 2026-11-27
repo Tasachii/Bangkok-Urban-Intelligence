@@ -26,6 +26,8 @@ The relation-only scan and reference-complete subset avoid assembling Thailand's
 ### Reproduce the boundary check
 
 ```bash
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
 .venv/bin/python -m pip install -r scripts/citywide/requirements.txt
 mkdir -p data/citywide
 curl -fL https://download.geofabrik.de/asia/thailand/thailand-261126.osm.pbf -o data/citywide/thailand-261126.osm.pbf
@@ -89,3 +91,17 @@ POI categories reconcile to 25,434: healthcare 687, education 966, food 7,090, s
 The two standalone dbt builds each passed 5 models and 28 tests. Tests independently compare all point assignments and per-district category counts, reconcile all indexed 800 m pairs using a separate 801 m candidate filter, and check a deterministic 30-transit all-pairs sample without a spatial candidate filter. The actual query plan shows a geography GiST index scan. See [manifest](data/evidence/citywide-manifest.json), [first stats](data/evidence/citywide-stats-1.txt), [repeat stats](data/evidence/citywide-stats-2.txt) and [query plan](data/evidence/citywide-spatial-explain.txt).
 
 The static export contains only 50 district aggregates and ODbL display geometry simplified at 15 metres in the same projected CRS, plus simplified city outline and source metadata. Full polygons remain in PostGIS for analysis. Published geometry is valid but display simplification may shift shared borders slightly. There are no individual transit or POI records in the citywide export.
+
+## Dashboard and local checks
+
+The district atlas is available at `docs/citywide/index.html` and uses the committed district JSON without a backend. To preview it:
+
+```bash
+python -m http.server 8080 --bind 127.0.0.1 --directory docs
+# Open http://127.0.0.1:8080/citywide/
+node scripts/citywide/check_dashboard.mjs --screenshots
+```
+
+The browser test serves the site under its intended repository subpath, opens a temporary Chrome profile and checks the 50 polygons, actual values, pointer and keyboard selection, search, category/threshold filters, ranking, zoom, wider city outline, reset, and responsive widths of 1440, 768, 390 and 320 pixels. It asserts no console errors or failed resources and removes only its own temporary profile. Use `CHROME_BIN` if Chrome is installed in a different location. The citywide JSON contract test also runs in normal CI without a PBF or database. The full PBF/DB integration is local, not a scheduled or hosted database service.
+
+[Desktop preview](docs/citywide/images/desktop.png) · [Mobile preview](docs/citywide/images/mobile.png) · [Aggregate data](docs/citywide/data/districts.json) · [ODbL notice](docs/citywide/data/LICENSE.txt)

@@ -19,3 +19,12 @@ This directory records actual local pipeline runs. The main source was a bounded
 Older baseline and failing regression logs are retained to show what the tests caught before corrections. The final numbered fixture and actual logs and passing radius-boundary log supersede those results. The current static dashboard uses the same saved actual batch; its public data is exported separately from the verified mart.
 
 See [pipeline verification and reproducibility](../../DEV_HANDOFF.md) for exact commands, schema, measurements and limitations, and [publication notes](../../PUBLICATION_HANDOFF.md) for the static dashboard checks.
+
+## Citywide district evidence
+
+- [Boundary feasibility](citywide-feasibility.json): actual PBF hashes, 50 district relation IDs/names, city/district geometry coverage and gap measurements.
+- [Batch manifest](citywide-manifest.json): verified source identity, geolocated feature count, artifact hashes and extraction scope.
+- [First stats](citywide-stats-1.txt), [repeat stats](citywide-stats-2.txt) and [spatial query plan](citywide-spatial-explain.txt): exact district, assignment and proximity results and repeat fingerprints.
+- [Citywide validation](citywide-validation.txt) and [browser/local checks](citywide-dashboard-checks.txt): actual commands and results.
+
+See [citywide analysis](../../CITYWIDE.md) and [verification review](../../CITYWIDE_REVIEW.md).

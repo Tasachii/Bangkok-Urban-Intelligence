@@ -1,4 +1,4 @@
-                                                                                                            QUERY PLAN                                                                                                            
+                                                                                                            QUERY PLAN
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Finalize Aggregate  (cost=375971.90..375971.91 rows=1 width=8) (actual time=1619.040..1633.618 rows=1 loops=1)
    Buffers: shared hit=756468
@@ -31,4 +31,3 @@
    Timing: Generation 17.400 ms, Inlining 0.000 ms, Optimization 32.902 ms, Emission 315.153 ms, Total 365.455 ms
  Execution Time: 1757.740 ms
 (30 rows)
-

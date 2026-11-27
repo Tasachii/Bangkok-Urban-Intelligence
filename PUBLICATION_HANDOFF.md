@@ -2,6 +2,14 @@
 
 The dashboard is ready for GitHub Pages from `main:/docs`. It is a self-contained HTML, CSS and JavaScript site with a local JSON dataset. No package install, build step, backend, external map tiles, account or API key is needed for the published page. The intended URL is [https://tasachii.github.io/bangkok-urban-intelligence/](https://tasachii.github.io/bangkok-urban-intelligence/). The site has been tested locally; this update does not verify or change public hosting.
 
+## Citywide district atlas
+
+The new independent citywide page is under `docs/citywide/`, with the original central sample still served at the repository root and linked from the new atlas. The README leads with the district atlas. The prospective citywide URL is `https://tasachii.github.io/bangkok-urban-intelligence/citywide/`; this update does not publish or verify that public route.
+
+The dated Geofabrik PBF contains all 50 valid OSM district polygons. The full district union is 1,567.39 km²; the broader city relation is 1,643.53 km², leaving 76.14 km² outside the district union. The atlas explicitly describes the district-union scope. It uses 5,624 assigned transit features, 25,434 assigned POIs and 767,993 transit–POI pairs; zero geolocated candidates were inside the city but outside districts. Four boundary ties use the lowest district relation ID. No government geometry, raw PBF or individual point records are published.
+
+See [citywide reproduction and schema](CITYWIDE.md), [verification review](CITYWIDE_REVIEW.md) and [citywide validation](data/evidence/citywide-validation.txt). Both citywide dbt builds passed 5 models and 28 tests, with identical fingerprints. The separate district export and browser checks passed, and the legacy sample still matches its saved mart. Routine CI adds citywide public-data and JavaScript syntax tests but does not download a PBF.
+
 ## What is included
 
 | File | Purpose |
