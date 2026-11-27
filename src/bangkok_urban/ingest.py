@@ -21,6 +21,7 @@ from bangkok_urban import __version__
 from bangkok_urban.batch import batch_identity, publish_batch, sha256
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+OVERPASS_ENDPOINTS = (OVERPASS_URL, "https://overpass.private.coffee/api/interpreter")
 USER_AGENT = f"bangkok-urban-intelligence/{__version__} (educational portfolio project)"
 RETRYABLE_HTTP_STATUS = frozenset({429, 502, 503, 504})
 RETRY_BACKOFF_SECONDS = (10, 20)
@@ -163,14 +164,47 @@ def _jsonl_bytes(rows: Iterable[dict[str, Any]]) -> bytes:
     ).encode()
 
 
+def _validate_endpoint(endpoint: str) -> str:
+    if endpoint not in OVERPASS_ENDPOINTS:
+        raise ValueError("Overpass endpoint is not in the allowlist")
+    return endpoint
+
+
+def _source_receipt(source: Path) -> Path:
+    return source.with_name(source.name + ".source.json")
+
+
+def _cached_provenance(source: Path, manifest: Path, source_hash: str) -> tuple[str, str | None]:
+    """Use a download receipt, or a matching manifest for an older cached response."""
+    receipt = _source_receipt(source)
+    try:
+        has_receipt = receipt.exists() or receipt.is_symlink()
+        metadata = json.loads((receipt if has_receipt else manifest).read_bytes())
+        if not isinstance(metadata, dict) or metadata.get("source_sha256") != source_hash:
+            raise ValueError("source checksum mismatch")
+        if not has_receipt and (
+            metadata.get("source_kind") != "actual_osm_overpass"
+            or metadata.get("batch_id") != batch_identity(metadata)
+        ):
+            raise ValueError("invalid legacy manifest")
+        endpoint = _validate_endpoint(metadata.get("source_url"))
+        retrieved = metadata.get("retrieved_at_utc")
+        if retrieved is not None and not isinstance(retrieved, str):
+            raise ValueError("invalid retrieval time")
+        return endpoint, retrieved
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        raise ValueError(
+            "Cached Overpass provenance is missing or does not match the raw response; "
+            "keep the matching source receipt or original manifest."
+        ) from error
+
+
 def run_ingestion(
     source: Path,
     output: Path,
     quarantine: Path,
     manifest: Path,
     bbox: BBox,
-    *,
-    retrieved_at_utc: str | None = None,
 ) -> dict[str, Any]:
     if len({p.resolve() for p in (source, output, quarantine, manifest)}) != 4:
         raise ValueError("source and batch destinations must be distinct")
@@ -186,6 +220,14 @@ def run_ingestion(
     generator = payload.get("generator")
     real = isinstance(generator, str) and generator.startswith("Overpass API")
     fixture = generator == "offline-test-fixture"
+    source_url, retrieved_at_utc = None, None
+    source_hash = sha256(source_bytes)
+    if real:
+        if _source_receipt(source).resolve() in {
+            p.resolve() for p in (output, quarantine, manifest)
+        }:
+            raise ValueError("source receipt and batch destinations must be distinct")
+        source_url, retrieved_at_utc = _cached_provenance(source, manifest, source_hash)
     osm_metadata = payload.get("osm3s") or {}
     upstream_time = osm_metadata.get("timestamp_osm_base") if real else None
     manifest_data = {
@@ -195,14 +237,14 @@ def run_ingestion(
         else "offline_fixture"
         if fixture
         else "unknown_json",
-        "source_url": OVERPASS_URL if real else None,
+        "source_url": source_url,
         "license": "ODbL-1.0" if real else None,
         "license_url": "https://www.openstreetmap.org/copyright" if real else None,
         "source_generator": generator,
         "source_attribution": osm_metadata.get("copyright") if real else None,
         "upstream_timestamp_utc": upstream_time,
         "retrieved_at_utc": retrieved_at_utc,
-        "source_sha256": sha256(source_bytes),
+        "source_sha256": source_hash,
         "normalized_sha256": sha256(normalized_bytes),
         "quarantine_sha256": sha256(quarantine_bytes),
         "bbox": bbox.__dict__,
@@ -273,7 +315,8 @@ def _request_overpass(request: Request, tls_context: ssl.SSLContext) -> bytes:
     raise AssertionError("unreachable retry loop")
 
 
-def fetch_overpass(destination: Path, bbox: BBox) -> None:
+def fetch_overpass(destination: Path, bbox: BBox, *, endpoint: str = OVERPASS_URL) -> None:
+    endpoint = _validate_endpoint(endpoint)
     filters = """
       nwr[public_transport];
       nwr[highway=bus_stop];
@@ -284,7 +327,7 @@ def fetch_overpass(destination: Path, bbox: BBox) -> None:
     """.strip()
     query = f"[out:json][timeout:60];({filters.replace(';', f'({bbox.overpass_order()});')});out center tags;"
     request = Request(
-        OVERPASS_URL,
+        endpoint,
         data=urlencode({"data": query}).encode(),
         headers={"User-Agent": USER_AGENT},
         method="POST",
@@ -299,13 +342,24 @@ def fetch_overpass(destination: Path, bbox: BBox) -> None:
         or payload.get("remark")
     ):
         raise ValueError("incomplete Overpass response")
-    publish_batch({destination: response_bytes})
+    receipt = {
+        "source_url": endpoint,
+        "source_sha256": sha256(response_bytes),
+        "retrieved_at_utc": datetime.now(UTC).isoformat(),
+    }
+    receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode()
+    publish_batch({destination: response_bytes, _source_receipt(destination): receipt_bytes})
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, help="Existing Overpass JSON (offline mode)")
     parser.add_argument("--fetch-to", type=Path, help="Fetch actual Overpass JSON to this path")
+    parser.add_argument(
+        "--endpoint",
+        choices=OVERPASS_ENDPOINTS,
+        help="Explicit endpoint for --fetch-to (default: overpass-api.de)",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--quarantine", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
@@ -319,13 +373,20 @@ def main() -> None:
     if bool(args.source) == bool(args.fetch_to):
         raise SystemExit("choose exactly one of --source or --fetch-to")
     source = args.source or args.fetch_to
-    retrieved_at = None
+    if args.endpoint is not None and not args.fetch_to:
+        raise SystemExit("--endpoint is only valid with --fetch-to")
     if args.fetch_to:
-        fetch_overpass(args.fetch_to, bbox)
-        retrieved_at = datetime.now(UTC).isoformat()
-    manifest = run_ingestion(
-        source, args.output, args.quarantine, args.manifest, bbox, retrieved_at_utc=retrieved_at
-    )
+        destinations = (
+            source,
+            _source_receipt(source),
+            args.output,
+            args.quarantine,
+            args.manifest,
+        )
+        if len({p.resolve() for p in destinations}) != len(destinations):
+            raise ValueError("source, receipt and batch destinations must be distinct")
+        fetch_overpass(args.fetch_to, bbox, endpoint=args.endpoint or OVERPASS_URL)
+    manifest = run_ingestion(source, args.output, args.quarantine, args.manifest, bbox)
     print(json.dumps(manifest, sort_keys=True))
 
 

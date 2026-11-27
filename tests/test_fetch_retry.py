@@ -1,5 +1,6 @@
 """Verify retry limits and publication safety without contacting Overpass."""
 
+import errno
 import io
 import json
 import ssl
@@ -162,6 +163,7 @@ def test_exhaustion_preserves_all_previous_artifacts(tmp_path, monkeypatch):
         http_error(408),
         http_error(500),
         URLError(ConnectionRefusedError()),
+        URLError(OSError(errno.ENETUNREACH, "Network is unreachable")),
         URLError(ssl.SSLCertVerificationError()),
     ],
 )

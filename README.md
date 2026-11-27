@@ -75,6 +75,16 @@ make dbt-build
 make snapshot-stats
 ```
 
+For a deliberate one-off fetch from the other allowlisted public Overpass instance, use:
+
+```bash
+make real OVERPASS_ENDPOINT=https://overpass.private.coffee/api/interpreter
+```
+
+The default remains `https://overpass-api.de/api/interpreter`. Both are listed in the [OpenStreetMap Overpass API instance list](https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances) and serve OSM data. A run uses only the selected endpoint; it never switches servers automatically or uses another server to bypass a rate limit.
+
+Each new download saves `osm_overpass.json.source.json` beside the raw response, with the exact selected endpoint, raw SHA-256 and retrieval time. Keep both files when copying a cache. `make cached-real` verifies that receipt against the raw bytes; older caches without a receipt can reuse their original matching manifest at `data/evidence/actual_manifest.json`. A missing or mismatched provenance record is rejected, rather than guessing the endpoint. Fixtures continue to have no OSM endpoint or retrieval time.
+
 The saved raw response and normalized work files are excluded from Git. A fresh fetch may produce different counts or encounter an Overpass rate limit or gateway error. The fetch makes at most three attempts for HTTP 429, 502, 503 and 504 or network timeouts, waiting 10 then 20 seconds by default. A valid `Retry-After` can extend either wait to 60 seconds; if the server asks for longer, the fetch stops rather than retrying too early. Other HTTP or response-validation failures stop immediately. Exhausted retries fail the command without replacing the existing snapshot files.
 
 The database uses the local Compose project `bangkok-urban-intelligence`, port `127.0.0.1:55432`; choose an unused mapping if that port is occupied. `make db-down` stops this project without removing its volume.
@@ -140,11 +150,11 @@ The dashboard adds eight export contract tests and an isolated Chrome browser sm
 
 The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatches. It uses a standard Ubuntu runner with Python 3.11, Node 22 and a temporary Docker Compose database. It checks the Python tests and lint, export contract and JavaScript syntax, the PostGIS load test, the dbt fixture and repeated snapshot results. It also verifies that the dashboard export refuses synthetic data. The workflow removes its own database volume and containers at the end of each run.
 
-For a fresh real-data check, open **Actions → CI → Run workflow** and select `refresh_real_osm`. This optional check fetches the bounded Overpass sample, loads it and verifies a temporary aggregate export. It does not replace the published JSON or commit changes. Network access and Overpass availability can affect this manual check. If the bounded retries are exhausted, the run fails honestly; routine CI uses the offline fixture instead. Run the Chrome smoke test locally for the full browser interaction checks.
+For a fresh real-data check, open **Actions → CI → Run workflow**, select `refresh_real_osm`, and choose `overpass_endpoint` (the default or the listed alternate). This optional check fetches the bounded Overpass sample, loads it and verifies a temporary aggregate export and its recorded endpoint. It does not replace the published JSON or commit changes. Network access and Overpass availability can affect this manual check. If the bounded retries are exhausted, the run fails honestly; routine CI uses the offline fixture instead. Run the Chrome smoke test locally for the full browser interaction checks.
 
 ## Data source and limits
 
-Data: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), queried through the [Overpass API](https://overpass-api.de/api/interpreter). The derived aggregate data is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); see [data license](docs/data/LICENSE.txt).
+The saved public dashboard uses data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), queried through the [default Overpass API](https://overpass-api.de/api/interpreter). The derived aggregate data is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); see [data license](docs/data/LICENSE.txt).
 
 - Counts depend on what is mapped and how it is tagged. Several OSM elements can describe one real-world facility.
 - POIs outside the sample are not available, so counts near its boundary can be low. Ways and relations use representative centre points rather than complete geometries.

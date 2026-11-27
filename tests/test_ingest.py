@@ -1,3 +1,4 @@
+import io
 import json
 import ssl
 from pathlib import Path
@@ -133,12 +134,15 @@ def test_failed_manifest_destination_preserves_entire_previous_batch(tmp_path):
     assert [p.read_bytes() for p in paths] == before
 
 
-def test_batch_metadata_is_stable_and_distinguishes_upstream_time(tmp_path):
+def test_batch_metadata_is_stable_and_distinguishes_upstream_time(tmp_path, monkeypatch):
     source = tmp_path / "source.json"
     payload = json.loads(FIXTURE.read_text())
     payload["generator"] = "Overpass API 0.7.62.11"
     payload["osm3s"] = {"timestamp_osm_base": "2026-11-27T09:53:59Z", "copyright": "ODbL"}
-    source.write_text(json.dumps(payload))
+    monkeypatch.setattr(
+        ingest, "urlopen", lambda *_args, **_kwargs: io.BytesIO(json.dumps(payload).encode())
+    )
+    fetch_overpass(source, BOUNDED_AREA)
     paths = [tmp_path / name for name in ("out.jsonl", "q.jsonl", "manifest.json")]
     first = run_ingestion(source, *paths, BOUNDED_AREA)
     second = run_ingestion(source, *paths, BOUNDED_AREA)

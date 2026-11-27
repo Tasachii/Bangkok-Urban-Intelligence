@@ -10,6 +10,13 @@ on:
         type: boolean
         default: false
         required: false
+      overpass_endpoint:
+        description: Public Overpass endpoint for the optional real-data check
+        type: choice
+        default: https://overpass-api.de/api/interpreter
+        options:
+          - https://overpass-api.de/api/interpreter
+          - https://overpass.private.coffee/api/interpreter
 
 permissions:
   contents: read
@@ -80,12 +87,21 @@ jobs:
 
       - name: Check a fresh real OSM snapshot (manual only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_real_osm }}
+        env:
+          OVERPASS_ENDPOINT: ${{ inputs.overpass_endpoint }}
         run: |
           make real PYTHON=python
           make load-real
           make dbt-build
           python scripts/export_dashboard.py --output "$RUNNER_TEMP/real-transit.json"
           python scripts/export_dashboard.py --output "$RUNNER_TEMP/real-transit.json" --check
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = json.loads((Path(os.environ["RUNNER_TEMP"]) / "real-transit.json").read_text())
+          assert data["metadata"]["source_url"] == os.environ["OVERPASS_ENDPOINT"]
+          print("Verified selected source endpoint:", data["metadata"]["source_url"])
+          PY
           git diff --exit-code -- docs/data/transit.json
 
       - name: Remove this run's Compose resources

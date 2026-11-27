@@ -1,0 +1,57 @@
+Explicit Overpass endpoint and cached provenance verification
+
+Hosted manual run 46023072324: failed at 2026-11-27T15:15:25.273909Z with urllib.error.URLError: <urlopen error [Errno 101] Network is unreachable>. make real step exited 2.
+Read-only gh run view verified that Python/lint, export/JS checks, PostGIS integration, fixture dbt reruns, synthetic-export rejection and scoped cleanup passed; only the real fetch failed. No live Overpass request was made during this implementation.
+The OSM public instance list documents both selected endpoints: https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances
+
+Initial new endpoint regression run before implementation: 9 failed, 2 passed.
+
+$ PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_endpoints.py tests/test_fetch_retry.py
+..........................................                               [100%]
+42 passed in 0.19s
+
+$ make test PYTHON=.venv/bin/python
+PYTHONPATH=src .venv/bin/python -m pytest -q
+...............................................................s         [100%]
+63 passed, 1 skipped in 0.21s
+
+$ make lint PYTHON=.venv/bin/python
+PYTHONPATH=src .venv/bin/python -m ruff check src tests
+All checks passed!
+
+$ python3.11 -m unittest discover -s scripts -p test_*.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.014s
+
+OK
+
+$ .venv/bin/python -m ruff check scripts
+All checks passed!
+
+$ actionlint .github/workflows/ci.yml
+
+$ make -n real OVERPASS_ENDPOINT=https://overpass.private.coffee/api/interpreter
+PYTHONPATH=src python3.11 -m bangkok_urban.ingest \
+		--fetch-to data/raw/osm_overpass.json \
+		--endpoint "$OVERPASS_ENDPOINT" \
+		--output data/processed/osm_features.jsonl \
+		--quarantine data/processed/quarantine.jsonl \
+		--manifest data/evidence/actual_manifest.json \
+		--bbox 13.73 100.50 13.76 100.53
+
+Invalid endpoint passed through Make was rejected by argparse, exit 2, before any request.
+
+$ docker compose config --quiet
+
+Actual saved raw replay using a temporary copy of its original legacy manifest:
+Accepted: 2760 Rejected: 13 Endpoint: https://overpass-api.de/api/interpreter Retrieved: None
+Raw, normalized and quarantine checksums match the historical source; verified loader accepted the new manifest.
+
+$ python3.11 scripts/export_dashboard.py --check
+Verified 311 transit rows, 123556 transit–POI pairs; 74359 bytes.
+
+$ shasum -a 256 docs/data/transit.json
+8dfbbea7f3db8bb2343e11b7fd8cefe5d1c1b84eaa5cbaad46c8cf08d3c030d4  docs/data/transit.json
+
+All network behavior in the added tests is mocked. Published data and historical manifests were not overwritten. Hosted alternate execution is pending the lead manual dispatch.

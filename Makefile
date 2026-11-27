@@ -1,5 +1,6 @@
 PYTHON ?= python3.11
 BBOX := 13.73 100.50 13.76 100.53
+export OVERPASS_ENDPOINT ?= https://overpass-api.de/api/interpreter
 
 .PHONY: install test lint fixture real db-up db-down load-fixture load-real dbt-build integration-test cached-real snapshot-stats
 
@@ -23,6 +24,7 @@ fixture:
 real:
 	PYTHONPATH=src $(PYTHON) -m bangkok_urban.ingest \
 		--fetch-to data/raw/osm_overpass.json \
+		--endpoint "$$OVERPASS_ENDPOINT" \
 		--output data/processed/osm_features.jsonl \
 		--quarantine data/processed/quarantine.jsonl \
 		--manifest data/evidence/actual_manifest.json \

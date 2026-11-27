@@ -14,7 +14,7 @@ This directory records actual local pipeline runs. The main source was a bounded
 | [Rerun comparison](rerun-comparison.txt), [lineage](real-lineage.txt), [query plan](spatial-explain.txt) | Identical repeated results, source-to-mart linkage and actual index usage |
 | [Dashboard checks](dashboard-checks.txt), [final polish checks](publication-polish-checks.txt) | Actual mart export comparison, browser checks, unit tests, lint and JSON checksum |
 | [CI local checks](ci-local-checks.txt), [browser cleanup retest](browser-cleanup-retest.txt) | Workflow validation, local checks and repeated browser cleanup results |
-| [Overpass retry checks](overpass-retry-checks.txt) | Hosted manual fetch failure and deterministic bounded retry tests |
+| [Overpass retry checks](overpass-retry-checks.txt), [endpoint checks](overpass-endpoint-checks.txt) | Hosted manual fetch failures, bounded retry and endpoint provenance tests |
 
 Older baseline and failing regression logs are retained to show what the tests caught before corrections. The final numbered fixture and actual logs and passing radius-boundary log supersede those results. The current static dashboard uses the same saved actual batch; its public data is exported separately from the verified mart.
 

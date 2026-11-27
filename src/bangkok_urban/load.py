@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from bangkok_urban.batch import batch_identity, sha256
-from bangkok_urban.ingest import OVERPASS_URL, BBox
+from bangkok_urban.ingest import OVERPASS_ENDPOINTS, BBox
 
 SAMPLE_BBOX = BBox(13.73, 100.50, 13.76, 100.53)
 POI_CATEGORIES = ("healthcare", "education", "food", "shopping", "public_service", "recreation")
@@ -132,7 +132,7 @@ def verified_batch(path: Path, manifest_path: Path, quarantine_path: Path):
         raise ValueError("manifest missing pipeline version")
     if manifest["source_kind"] == "actual_osm_overpass":
         if (
-            manifest["source_url"] != OVERPASS_URL
+            manifest["source_url"] not in OVERPASS_ENDPOINTS
             or manifest["license"] != "ODbL-1.0"
             or not manifest["upstream_timestamp_utc"]
         ):
