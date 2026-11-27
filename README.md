@@ -18,6 +18,7 @@ I was curious about how Bangkok’s transit connects to the everyday places arou
 - [Export and preview the dashboard](#export-and-preview-the-dashboard)
 - [Pipeline](#pipeline)
 - [Tests](#tests)
+- [Continuous integration](#continuous-integration)
 - [Data source and limits](#data-source-and-limits)
 
 ## Explore the dashboard
@@ -132,6 +133,12 @@ The loader treats every input as a complete bounded snapshot. A verified new sna
 The pipeline at commit `c0044dbb5699d99ff4119a42ce3144699ce1b06c` passed independent verification: 22 Python/PostGIS tests and eight dbt builds, each with two models and 29 data tests. This included a fresh source fetch, a clean database rebuild, exact radius-boundary checks, snapshot overlap/replay, failed publication and lineage verification. The integration test changes the database; reload the intended snapshot and rebuild dbt afterward.
 
 The dashboard adds eight export contract tests and an isolated Chrome browser smoke test. See [publication notes](PUBLICATION_HANDOFF.md) for the current dashboard checks, and [pipeline evidence](data/evidence/README.md) for recorded run outputs.
+
+## Continuous integration
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatches. It uses a standard Ubuntu runner with Python 3.11, Node 22 and a temporary Docker Compose database. It checks the Python tests and lint, export contract and JavaScript syntax, the PostGIS load test, the dbt fixture and repeated snapshot results. It also verifies that the dashboard export refuses synthetic data. The workflow removes its own database volume and containers at the end of each run.
+
+For a fresh real-data check, open **Actions → CI → Run workflow** and select `refresh_real_osm`. This optional check fetches the bounded Overpass sample, loads it and verifies a temporary aggregate export. It does not replace the published JSON or commit changes. Network access and Overpass availability can affect this manual check; routine CI uses the offline fixture instead. Run the Chrome smoke test locally for the full browser interaction checks.
 
 ## Data source and limits
 

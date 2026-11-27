@@ -61,6 +61,14 @@ The browser check requires Node 22+ and Chrome/Chromium. Set `CHROME_BIN` to the
 
 See [captured command output](data/evidence/dashboard-checks.txt), [desktop screenshot](docs/images/dashboard-desktop.png) and [mobile screenshot](docs/images/dashboard-mobile.png). The pipeline's earlier independent verification and schema details remain in [pipeline verification](DEV_HANDOFF.md). The data-changing integration tests were not repeated for this wording and favicon update. Pipeline logic and the existing export are unchanged. The current snapshot was checked read-only.
 
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) is configured for pushes, pull requests and manual runs on a standard Ubuntu runner. It installs Python 3.11 and Node 22, runs the Python tests, lint, export contract tests and JavaScript syntax checks, then builds the fixture through PostGIS and dbt. It checks identical snapshot reruns and rejection of synthetic exports. A final step removes only that run's Compose containers and volume, even after a failed test.
+
+The optional manual input `refresh_real_osm` fetches a fresh bounded response, builds dbt and verifies a temporary real-data export without replacing the published JSON. The workflow has read-only repository permissions and no scheduled fetch or stored credentials.
+
+The workflow passed local `actionlint` validation, and the unchanged local mart still matches the checked-in JSON. Hosted execution is pending the next push; the full browser test is a separate local check. See [CI local checks](data/evidence/ci-local-checks.txt).
+
 ## Final polish
 
 The browser tab now has a favicon. The smoke test verifies the browser requests the real file under the repository path instead of ignoring a missing favicon. The evidence index has one continuous Markdown table, and the tracked documentation and code comments were checked for clear English. See [polish checks](data/evidence/publication-polish-checks.txt) for the test output and unchanged data fingerprint.

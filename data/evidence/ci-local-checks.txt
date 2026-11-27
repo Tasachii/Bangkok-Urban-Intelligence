@@ -1,0 +1,40 @@
+Local CI workflow verification
+
+$ actionlint .github/workflows/ci.yml
+
+$ make test PYTHON=.venv/bin/python
+PYTHONPATH=src .venv/bin/python -m pytest -q
+.....................s                                                   [100%]
+21 passed, 1 skipped in 0.04s
+
+$ make lint PYTHON=.venv/bin/python
+PYTHONPATH=src .venv/bin/python -m ruff check src tests
+All checks passed!
+
+$ .venv/bin/python -m ruff check scripts
+All checks passed!
+
+$ python3.11 -m unittest discover -s scripts -p test_*.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.014s
+
+OK
+
+$ node --check docs/app.js; node --check scripts/check_dashboard.mjs
+
+$ node scripts/check_dashboard.mjs
+PASS: 311 markers/rows, actual pointer selection, keyboard selection, zoom, category and threshold filter, ID search, empty state, reset, source time, totals, favicon HTTP 200, desktop/390px/320px layouts; no console errors or failed resources.
+
+Browser smoke result: all interactions passed, but temporary Chrome profile cleanup then failed with ENOTEMPTY (exit 1).
+
+$ COMPOSE_PROJECT_NAME=bangkok-ci-123-1 docker compose config --quiet
+
+$ python3.11 scripts/export_dashboard.py --check
+Verified 311 transit rows, 123556 transit–POI pairs; 74359 bytes.
+
+$ shasum -a 256 docs/data/transit.json src/bangkok_urban/ingest.py
+8dfbbea7f3db8bb2343e11b7fd8cefe5d1c1b84eaa5cbaad46c8cf08d3c030d4  docs/data/transit.json
+2f36784b72d60cf512d07d16b8b02498918959afe35fc7db65812ec6ba0dd042  src/bangkok_urban/ingest.py
+
+Hosted workflow execution remains pending publication. Local checks did not create or remove Compose resources or fetch a new OSM snapshot.

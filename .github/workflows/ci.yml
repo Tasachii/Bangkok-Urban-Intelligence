@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      refresh_real_osm:
+        description: Fetch bounded real OSM data and verify a temporary dashboard export
+        type: boolean
+        default: false
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: bangkok-ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install Python dependencies
+        run: python -m pip install -e '.[dev]'
+
+      - name: Python tests and lint
+        run: |
+          make test PYTHON=python
+          make lint PYTHON=python
+          python -m ruff check scripts
+
+      - name: Dashboard export contract and JavaScript syntax
+        run: |
+          python -m unittest discover -s scripts -p 'test_*.py'
+          node --check docs/app.js
+          node --check scripts/check_dashboard.mjs
+
+      - name: Start local PostGIS and test snapshot loading
+        run: |
+          docker compose config --quiet
+          make db-up
+          make integration-test PYTHON=python
+
+      - name: Build and verify the offline fixture
+        run: |
+          make fixture PYTHON=python
+          make load-fixture
+          make dbt-build
+          docker compose exec -T postgis psql -v ON_ERROR_STOP=1 -U urban -d urban -f /dev/stdin < sql/assert_fixture.sql
+          make snapshot-stats > "$RUNNER_TEMP/fixture-first.txt"
+          make load-fixture
+          make dbt-build
+          make snapshot-stats > "$RUNNER_TEMP/fixture-repeat.txt"
+          diff -u "$RUNNER_TEMP/fixture-first.txt" "$RUNNER_TEMP/fixture-repeat.txt"
+
+      - name: Refuse to export synthetic data
+        run: |
+          target="$RUNNER_TEMP/synthetic-transit.json"
+          if python scripts/export_dashboard.py --output "$target" > "$RUNNER_TEMP/export-rejection.log" 2>&1; then
+            echo 'Unexpectedly exported a synthetic snapshot' >&2
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/export-rejection.log"
+          grep -F 'Only an actual OSM snapshot may be published' "$RUNNER_TEMP/export-rejection.log"
+          test ! -e "$target"
+
+      - name: Check a fresh real OSM snapshot (manual only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_real_osm }}
+        run: |
+          make real PYTHON=python
+          make load-real
+          make dbt-build
+          python scripts/export_dashboard.py --output "$RUNNER_TEMP/real-transit.json"
+          python scripts/export_dashboard.py --output "$RUNNER_TEMP/real-transit.json" --check
+          git diff --exit-code -- docs/data/transit.json
+
+      - name: Remove this run's Compose resources
+        if: ${{ always() }}
+        run: |
+          if [ -f docker-compose.yml ]; then
+            docker compose --profile tools down --volumes --remove-orphans
+          fi
