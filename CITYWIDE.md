@@ -4,7 +4,7 @@ The citywide path uses the same OpenStreetMap data as the central Bangkok sample
 
 ## Boundary feasibility
 
-The [Geofabrik Thailand download page](https://download.geofabrik.de/asia/thailand.html) lists ODbL 1.0 OSM extracts. I downloaded the dated file `thailand-261126.osm.pbf` once, verified its published MD5 and recorded SHA-256 and the PBF replication timestamp. The [BMA dataset for 50 districts](https://data.go.th/th/dataset/50) lists no license, so I used it only to confirm the expected district count. District names were checked against the [BMA district list](https://monitor.bangkok.go.th/monitor/pub-district/index). All geometry and relation IDs come from Geofabrik/OSM, not the government shapefile.
+The [Geofabrik Thailand download page](https://download.geofabrik.de/asia/thailand.html) lists ODbL 1.0 OSM extracts. I downloaded the dated file `thailand-261126.osm.pbf` once, verified its published MD5 and recorded SHA-256 and the PBF replication timestamp. The [BMA dataset for 50 districts](https://data.go.th/th/dataset/50) lists no license, so I used it only to confirm the expected district count. District names were checked against the [BMA district list](https://policy.bangkok.go.th/genseal/site/index2569). All geometry and relation IDs come from Geofabrik/OSM, not the government shapefile.
 
 | Measure | Observed |
 | --- | ---: |
