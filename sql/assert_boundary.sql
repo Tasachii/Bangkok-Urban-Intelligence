@@ -1,4 +1,4 @@
--- Synthetic fixture: QA's exact ST_Distance 799.9, 800.0, 800.1 m cases.
+-- Synthetic fixture with POIs at 799.9, 800.0 and 800.1 metres.
 DO $$
 BEGIN
     IF (SELECT count(*) FROM raw.osm_features) <> 5 OR

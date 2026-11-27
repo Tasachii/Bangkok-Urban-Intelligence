@@ -1,6 +1,5 @@
--- Independent check: calculate actual spheroidal distances directly, rather than
--- reusing the indexed ST_DWithin predicate from the mart. This is deliberately
--- bounded to the small MVP snapshot (quadratic in transit and POI row counts).
+-- Check all spheroidal distances without the mart's indexed ST_DWithin filter.
+-- Use this only for small samples: it compares every transit feature with every POI.
 with pairs as materialized (
     select t.feature_key as transit_feature_key,
            ST_Distance(t.geography, p.geography) as distance_m

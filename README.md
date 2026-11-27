@@ -114,7 +114,7 @@ Static HTML / CSS / JavaScript dashboard + aggregate JSON
 | `analytics_marts.fct_transit_accessibility` | One transit feature and its nearby POI counts |
 | `docs/data/transit.json` | One published aggregate row per transit feature, with snapshot metadata |
 
-The loader treats every input as a complete bounded snapshot. A verified new snapshot replaces obsolete keys, updates shared keys and adds new ones in one transaction; an identical replay leaves rows and timestamps unchanged. It checks the manifest, normalized and quarantine hashes, counts and bounds before writing. Always run dbt after loading a different snapshot. See [pipeline verification and reproducibility](DEV_HANDOFF.md) for the column dictionary, batch lineage, commands and measured evidence.
+The loader treats every input as a complete bounded snapshot. A verified new snapshot replaces obsolete keys, updates shared keys and adds new ones in one transaction; an identical replay leaves rows and timestamps unchanged. It checks the manifest, normalized and quarantine hashes, counts and bounds before writing. Always run dbt after loading a different snapshot. See [pipeline verification and reproducibility](DEV_HANDOFF.md) for the column descriptions, batch lineage, commands and measured evidence.
 
 ## Tests
 

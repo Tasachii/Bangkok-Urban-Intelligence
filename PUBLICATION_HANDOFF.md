@@ -1,6 +1,6 @@
 # Static dashboard publication
 
-The dashboard is ready for GitHub Pages from `main:/docs`. It is a self-contained HTML, CSS and JavaScript site with a local JSON dataset. No package install, build step, backend, external map tiles, account or API key is needed for the published page. The intended URL is [https://tasachii.github.io/bangkok-urban-intelligence/](https://tasachii.github.io/bangkok-urban-intelligence/). It has been tested locally, not deployed yet.
+The dashboard is ready for GitHub Pages from `main:/docs`. It is a self-contained HTML, CSS and JavaScript site with a local JSON dataset. No package install, build step, backend, external map tiles, account or API key is needed for the published page. The intended URL is [https://tasachii.github.io/bangkok-urban-intelligence/](https://tasachii.github.io/bangkok-urban-intelligence/). The site has been tested locally; this update does not verify or change public hosting.
 
 ## What is included
 
@@ -9,13 +9,14 @@ The dashboard is ready for GitHub Pages from `main:/docs`. It is a self-containe
 | `docs/index.html`, `styles.css`, `app.js` | Responsive coordinate map, selection details, category and count filters, searchable/sortable list and zoom controls |
 | `docs/data/transit.json` | Current aggregate transit mart, including source time and sample bounds |
 | `docs/data/LICENSE.txt` | OSM attribution and ODbL 1.0 notice |
+| `docs/favicon.ico` | Browser tab icon, linked relative to the site path |
 | `docs/.nojekyll` | Serve static files directly from GitHub Pages |
 | `docs/images/` | Screenshots captured from the tested desktop and mobile pages |
 | `scripts/export_dashboard.py` | Deterministic, read-only export and comparison with the current mart |
 | `scripts/test_export_dashboard.py` | Standalone export contract tests |
 | `scripts/check_dashboard.mjs` | Browser smoke test using an isolated local server and temporary Chrome profile |
 
-The existing Python ingestion, PostGIS schema, dbt models, Makefile and Docker configuration have not changed in this release. The site reads the saved actual OSM mart, not synthetic fixtures. It displays only transit IDs, names, coordinates, the radius, category counts, total POI count and nearest mapped POI distance. The JSON metadata also records the source, bounds, aggregate source counts, pipeline version and batch ID. There are no raw POI rows, OSM tags, database access details or secrets in the site dataset.
+The Python ingestion, PostGIS schema, dbt logic, Makefile and Docker configuration are unchanged. A few SQL comments were simplified for readability. The site reads the saved actual OSM mart, not synthetic fixtures. It displays only transit IDs, names, coordinates, the radius, category counts, total POI count and nearest mapped POI distance. The JSON metadata also records the source, bounds, aggregate source counts, pipeline version and batch ID. There are no raw POI rows, OSM tags, database access details or secrets in the site dataset.
 
 ## Export and local preview
 
@@ -50,14 +51,19 @@ The browser check requires Node 22+ and Chrome/Chromium. Set `CHROME_BIN` to the
 | --- | --- |
 | Export compared with live local mart | 311 transit rows; 123,556 transit–POI pairs; 74,359 bytes, exact match |
 | Export contract unit tests | 8 passed |
-| Browser smoke test | Passed: actual map pointer selection, keyboard selection, category and threshold filters, ID search, empty state, reset, zoom, source time and totals |
+| Browser smoke test | Passed: map pointer and keyboard selection, category and threshold filters, ID search, empty state, reset, zoom, source time and totals |
 | Responsive viewport checks | Passed at 1440, 390 and 320 px; no horizontal overflow or console errors |
+| Favicon | Browser requested the relative icon under the repository path and received HTTP 200; no failed resource requests |
 | JavaScript syntax | Passed |
 | Existing Python unit tests | 21 passed, 1 skipped (opt-in DB test not rerun in this read-only release) |
 | Existing lint, export lint, Compose config | Passed |
 | Export SHA-256 | `8dfbbea7f3db8bb2343e11b7fd8cefe5d1c1b84eaa5cbaad46c8cf08d3c030d4` |
 
-See [captured command output](data/evidence/dashboard-checks.txt), [desktop screenshot](docs/images/dashboard-desktop.png) and [mobile screenshot](docs/images/dashboard-mobile.png). The pipeline's earlier independent verification and schema details remain in [pipeline verification](DEV_HANDOFF.md). This release does not rerun the data-changing integration tests, because the accepted pipeline code is unchanged and the existing actual snapshot is used read-only.
+See [captured command output](data/evidence/dashboard-checks.txt), [desktop screenshot](docs/images/dashboard-desktop.png) and [mobile screenshot](docs/images/dashboard-mobile.png). The pipeline's earlier independent verification and schema details remain in [pipeline verification](DEV_HANDOFF.md). The data-changing integration tests were not repeated for this wording and favicon update. Pipeline logic and the existing export are unchanged. The current snapshot was checked read-only.
+
+## Final polish
+
+The browser tab now has a favicon. The smoke test verifies the browser requests the real file under the repository path instead of ignoring a missing favicon. The evidence index has one continuous Markdown table, and the tracked documentation and code comments were checked for clear English. See [polish checks](data/evidence/publication-polish-checks.txt) for the test output and unchanged data fingerprint.
 
 ## Data and interpretation
 
@@ -69,4 +75,4 @@ The selected radius is an illustration of inclusive 800-metre spheroidal distanc
 
 Once this branch is published to the intended GitHub repository, enable Pages using **Deploy from a branch**, choose `main` and `/docs`, and save. No build configuration is required. After Pages finishes, open the intended live URL and verify that the map loads, source metadata appears, a transit selection works and the JSON download resolves under the repository path. The local browser check already verifies that subpath layout; a public URL check can only happen after deployment.
 
-The local commit is ready for review and publication. No remote repository was created or pushed, and Pages, accounts and billing were not changed. The existing project database remains running with the actual dataset.
+The local changes are ready to publish. No remote repository was created, no commit was pushed, and no Pages, account or billing settings were changed in this update. The project database remains loaded with the saved actual dataset.

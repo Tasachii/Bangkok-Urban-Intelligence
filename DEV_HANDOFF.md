@@ -131,7 +131,7 @@ Real POI counts by category: education 49, food 842, healthcare 62, public servi
 | Boundary dbt | 2 models + 29 data tests passed, 1.61 s |
 | Fixture dbt reruns | Both passed, 1.77 s and 1.98 s |
 | Actual dbt reruns | Both passed, 5.29 s and 5.21 s |
-| Standard/boundary literal SQL | Passed |
+| Fixture and radius SQL assertions | Passed |
 | Independent spatial reconciliation | Zero differences for all three snapshots |
 | Repeated fixture/actual stats | Identical fingerprints within each pair |
 

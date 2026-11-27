@@ -36,6 +36,6 @@ CREATE INDEX IF NOT EXISTS osm_features_geography_gix
 CREATE INDEX IF NOT EXISTS osm_features_type_category_idx
     ON raw.osm_features (feature_type, category);
 
--- In-place migration for an existing MVP volume. Legacy rows have NULL until the
--- first verified snapshot load replaces/updates them; dbt rejects unverified lineage.
+-- Add the batch reference to existing databases. The first verified load fills
+-- any missing references; dbt rejects rows without verified lineage.
 ALTER TABLE raw.osm_features ADD COLUMN IF NOT EXISTS batch_id text REFERENCES raw.ingestion_batches(batch_id);

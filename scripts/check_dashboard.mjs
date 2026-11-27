@@ -15,14 +15,16 @@ const screenshots = process.argv.includes('--screenshots');
 const profile = await mkdtemp(path.join(tmpdir(), 'bangkok-dashboard-'));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const dataset = JSON.parse(await readFile(path.join(docs, 'data/transit.json'), 'utf8'));
-const allowed = new Map([['', ['index.html','text/html']], ['index.html',['index.html','text/html']], ['styles.css',['styles.css','text/css']], ['app.js',['app.js','text/javascript']], ['data/transit.json',['data/transit.json','application/json']]]);
+const allowed = new Map([['', ['index.html','text/html']], ['index.html',['index.html','text/html']], ['styles.css',['styles.css','text/css']], ['app.js',['app.js','text/javascript']], ['data/transit.json',['data/transit.json','application/json']], ['favicon.ico',['favicon.ico','image/x-icon']]]);
+const requests = [];
 const server = createServer(async (request, response) => {
   const pathname = new URL(request.url, 'http://localhost').pathname;
-  if (pathname === '/favicon.ico') { response.writeHead(204).end(); return; }
   const file = pathname.startsWith(prefix) && allowed.get(pathname.slice(prefix.length));
-  if (!file) { response.writeHead(404).end(); return; }
-  response.writeHead(200, {'Content-Type':`${file[1]}; charset=utf-8`});
-  response.end(await readFile(path.join(docs,file[0])));
+  if (!file) { requests.push({pathname,status:404}); response.writeHead(404).end(); return; }
+  const content = await readFile(path.join(docs,file[0]));
+  requests.push({pathname,status:200});
+  response.writeHead(200, {'Content-Type':file[1] === 'image/x-icon' ? file[1] : `${file[1]}; charset=utf-8`});
+  response.end(content);
 });
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 const url = `http://127.0.0.1:${server.address().port}${prefix}`;
@@ -60,6 +62,9 @@ try {
   }
   await send('Page.enable'); await send('Runtime.enable'); await viewport(1440,1080);
   await send('Page.navigate',{url}); await waitFor("document.querySelectorAll('.poi-marker').length > 0 && !document.getElementById('explorer-grid').hidden");
+  assert.equal(await run("document.querySelector('link[rel~=icon]')?.href ?? null"),`${url}favicon.ico`);
+  for (let i=0;i<80 && !requests.some(r=>r.pathname===`${prefix}favicon.ico` && r.status===200);i++) await sleep(100);
+  assert(requests.some(r=>r.pathname===`${prefix}favicon.ico` && r.status===200),'Browser did not load the project favicon');
   assert.equal(await run("document.querySelectorAll('.poi-marker').length"),dataset.transit.length);
   assert.equal(await run("document.querySelectorAll('.location-row').length"),dataset.transit.length);
   assert.equal(await run("document.getElementById('stat-pairs').textContent"),dataset.transit.reduce((sum,x)=>sum+x.total,0).toLocaleString('en-US'));
@@ -68,7 +73,7 @@ try {
   let first = [...dataset.transit].sort((a,b)=>b.total-a.total||a.id.localeCompare(b.id))[0];
   assert.equal(await run("document.querySelector('.location-row[aria-current=true]').dataset.id"),first.id);
   if(screenshots) await capture('dashboard-desktop.png');
-  // Real pointer hit on a map marker that is not covered by another marker.
+  // Click a visible map marker that is not covered by another marker.
   const target = await run(`(()=>{document.getElementById('map').scrollIntoView({block:'center',behavior:'instant'});for(const node of document.querySelectorAll('.poi-marker')){let r=node.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(node.dataset.id!==${JSON.stringify(first.id)} && document.elementFromPoint(x,y)===node)return {x,y,id:node.dataset.id};}return null;})()`);
   assert(target,'No visible clickable marker');
   await send('Input.dispatchMouseEvent',{type:'mousePressed',x:target.x,y:target.y,button:'left',clickCount:1});
@@ -108,7 +113,8 @@ try {
   await viewport(320,700,true);
   assert.equal(await run('document.documentElement.scrollWidth <= innerWidth'),true,'320px overflow');
   assert.deepEqual(errors,[]);
-  console.log(`PASS: ${dataset.transit.length} markers/rows, actual pointer selection, keyboard selection, zoom, category and threshold filter, ID search, empty state, reset, source time, totals, desktop/390px/320px layouts; no console errors.`);
+  assert.deepEqual(requests.filter(request=>request.status>=400),[],'Unexpected failed resource requests');
+  console.log(`PASS: ${dataset.transit.length} markers/rows, actual pointer selection, keyboard selection, zoom, category and threshold filter, ID search, empty state, reset, source time, totals, favicon HTTP 200, desktop/390px/320px layouts; no console errors or failed resources.`);
 } finally {
   ws?.close();
   chrome.kill('SIGTERM');
