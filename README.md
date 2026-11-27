@@ -4,11 +4,11 @@ A data engineering project that turns OpenStreetMap data into an interactive atl
 
 I was curious about how Bangkok’s transit connects to everyday places around it. I started with a small central sample and wanted to see how the pattern changes from district to district. Geospatial data helps me explore that question, not decide which neighborhood is best.
 
-**Citywide district atlas:** [GitHub Pages citywide route](https://tasachii.github.io/bangkok-urban-intelligence/citywide/) (after deployment) · [HTML source](docs/citywide/index.html) · [District data](docs/citywide/data/districts.json)
+**Citywide district atlas:** [Open the atlas](https://tasachii.github.io/bangkok-urban-intelligence/) (after deployment) · [HTML source](docs/citywide/index.html) · [District data](docs/citywide/data/districts.json)
 
 ![Citywide atlas showing the 50-district choropleth, selected district and ranking](docs/citywide/images/desktop.png)
 
-[Citywide mobile preview](docs/citywide/images/mobile.png) · [Original central sample](https://tasachii.github.io/bangkok-urban-intelligence/) · [Sample screenshot](docs/images/dashboard-desktop.png)
+[Citywide mobile preview](docs/citywide/images/mobile.png) · [Original central sample](https://tasachii.github.io/bangkok-urban-intelligence/sample.html) · [Sample screenshot](docs/images/dashboard-desktop.png)
 
 ## Contents
 
@@ -34,10 +34,13 @@ The district atlas uses the dated [Geofabrik Thailand OSM PBF](https://download.
 | Mapped POI features | 25,434 |
 | Transit–POI pairs within 800 m | 767,993 |
 | POIs within 800 m of transit | 23,476 (92.3%) |
+| POIs outside that proximity | 1,958 (7.7%) |
 | City-boundary features without a district | 0 |
 | Bbox candidates outside city | 5,747 |
 
-Choose a map metric, search or filter districts, compare ranked values, click a polygon, zoom and inspect category mix, district area, counts and nearby-POI metrics. Show the wider city outline to see the administrative extent beyond the district union. Both Thai and English names come from the OSM relations. Analysis uses full geometry; only the display polygons are simplified at 15 m. Distance is geodesic within 800 m, not walking access or a population-based indicator.
+Choose a map metric, search or filter districts, compare ranked values, click a polygon, zoom and inspect category mix, district area, counts and nearby-POI metrics. Show the wider city outline to see the administrative extent beyond the district union. Both Thai and English names come from the OSM relations.
+
+The district view makes it possible to ask more useful questions than simply comparing overall totals. Four shortcuts focus on the count and proportion of mapped places beyond 800 m from transit, and on healthcare and education density. Every selected metric is compared with the median across all 50 districts; the proximity panel also shows the pooled citywide proportion. For example, Bang Khun Thian has 248 mapped POIs beyond the radius (of 555), while Nong Chok has 121 of 130 (93.08%). These counts and proportions answer different questions; neither proves unmet demand or inadequate transport. Category densities are approximate counts divided by exported district area. Analysis uses full geometry; only the display polygons are simplified at 15 m. Distance is geodesic within 800 m, not walking access or a population-based indicator.
 
 ## Citywide quick start
 
@@ -53,7 +56,7 @@ make -f citywide/Makefile export PYTHON=.venv/bin/python
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-Open `http://127.0.0.1:8080/citywide/`. The raw PBF is about 316 MB and stays outside Git; no repeated public Overpass requests are needed. The citywide build passed 5 models and 28 dbt tests twice; raw and mart fingerprints matched. The committed public data contains 50 district aggregates only, not individual nearby POI or transit records. See [citywide schema, verification and limitations](CITYWIDE.md) for exact results.
+Open `http://127.0.0.1:8080/` to explore all 50 districts. The original sample is at `/sample.html`. The raw PBF is about 316 MB and stays outside Git; no repeated public Overpass requests are needed. The citywide build passed 5 models and 28 dbt tests twice; raw and mart fingerprints matched. The committed public data contains 50 district aggregates only, not individual nearby POI or transit records. See [citywide schema, verification and limitations](CITYWIDE.md) for exact results.
 
 ## Explore the dashboard
 
@@ -135,7 +138,7 @@ python scripts/export_dashboard.py --check
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). Use a different free port if needed. The export reads the actual mart and its lineage without changing the database. It rejects a synthetic or stale snapshot and verifies counts, bounds and the fields allowed in the public data. The same verified batch produces identical export bytes. Re-normalizing with changed source code creates a new batch identity even when the feature counts match.
+Open [http://127.0.0.1:8080/sample.html](http://127.0.0.1:8080/sample.html). Use a different free port if needed. The export reads the actual mart and its lineage without changing the database. It rejects a synthetic or stale snapshot and verifies counts, bounds and the fields allowed in the public data. The same verified batch produces identical export bytes. Re-normalizing with changed source code creates a new batch identity even when the feature counts match.
 
 GitHub Pages serves `docs/` from the `main` branch. The page uses relative assets, so it also works at the repository subpath. The public JSON contains only transit identities, names, positions, counts by category, nearest POI distances and summary metadata. No individual POI rows or raw tags are exported.
 

@@ -1282,3 +1282,22 @@ footer a {
 .zoom-controls button:disabled { opacity: .42; cursor: not-allowed; }
 .scope .scope-totals { margin-top: 7px; }
 @media(max-width:760px){ .zoom-controls { top: 27px; right: 4px; } .zoom-controls button { width: 29px; height: 29px; } }
+
+.coverage-comparison {
+  display: grid;
+  gap: 5px;
+  padding: 10px 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.coverage-comparison strong { color: var(--teal); }
+.metric-benchmark { margin: -4px 0 10px; font-size: 11px; color: var(--muted); }
+
+.explore-questions { padding: 14px 16px; border-top: 1px solid var(--line); }
+.explore-questions h3 { font-size: 14px; margin: 0 0 9px; }
+.question-buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.question-buttons button { text-align: left; padding: 8px 10px; background: #edf7f4; border: 1px solid #d5e5e1; border-radius: 7px; color: var(--teal); font: inherit; font-size: 12px; cursor: pointer; }
+.question-buttons button:hover { background: #d9ece8; }
+.explore-questions p { font-size: 11px; color: var(--muted); margin: 9px 0 0; }
+@media (max-width: 480px) { .question-buttons { grid-template-columns: 1fr; } }

@@ -25,6 +25,6 @@ See [pipeline verification and reproducibility](../../DEV_HANDOFF.md) for exact 
 - [Boundary feasibility](citywide-feasibility.json): actual PBF hashes, 50 district relation IDs/names, city/district geometry coverage and gap measurements.
 - [Batch manifest](citywide-manifest.json): verified source identity, geolocated feature count, artifact hashes and extraction scope.
 - [First stats](citywide-stats-1.txt), [repeat stats](citywide-stats-2.txt) and [spatial query plan](citywide-spatial-explain.txt): exact district, assignment and proximity results and repeat fingerprints.
-- [Citywide validation](citywide-validation.txt) and [browser/local checks](citywide-dashboard-checks.txt): actual commands and results.
+- [Citywide validation](citywide-validation.txt) and [browser/local checks](citywide-dashboard-checks.txt), and [default atlas and comparisons](citywide-default-checks.txt): actual commands and results.
 
 See [citywide analysis](../../CITYWIDE.md) and [verification review](../../CITYWIDE_REVIEW.md).

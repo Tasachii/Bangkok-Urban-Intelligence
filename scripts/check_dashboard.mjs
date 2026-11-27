@@ -15,7 +15,7 @@ const screenshots = process.argv.includes('--screenshots');
 const profile = await mkdtemp(path.join(tmpdir(), 'bangkok-dashboard-'));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const dataset = JSON.parse(await readFile(path.join(docs, 'data/transit.json'), 'utf8'));
-const allowed = new Map([['', ['index.html','text/html']], ['index.html',['index.html','text/html']], ['styles.css',['styles.css','text/css']], ['app.js',['app.js','text/javascript']], ['data/transit.json',['data/transit.json','application/json']], ['favicon.ico',['favicon.ico','image/x-icon']]]);
+const allowed = new Map([['sample.html',['sample.html','text/html']], ['styles.css',['styles.css','text/css']], ['app.js',['app.js','text/javascript']], ['data/transit.json',['data/transit.json','application/json']], ['favicon.ico',['favicon.ico','image/x-icon']]]);
 const requests = [];
 const server = createServer(async (request, response) => {
   const pathname = new URL(request.url, 'http://localhost').pathname;
@@ -27,7 +27,8 @@ const server = createServer(async (request, response) => {
   response.end(content);
 });
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
-const url = `http://127.0.0.1:${server.address().port}${prefix}`;
+const baseUrl = `http://127.0.0.1:${server.address().port}${prefix}`;
+const url = `${baseUrl}sample.html`;
 const chrome = spawn(chromePath, ['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore'});
 let ws;
 try {
@@ -62,7 +63,7 @@ try {
   }
   await send('Page.enable'); await send('Runtime.enable'); await viewport(1440,1080);
   await send('Page.navigate',{url}); await waitFor("document.querySelectorAll('.poi-marker').length > 0 && !document.getElementById('explorer-grid').hidden");
-  assert.equal(await run("document.querySelector('link[rel~=icon]')?.href ?? null"),`${url}favicon.ico`);
+  assert.equal(await run("document.querySelector('link[rel~=icon]')?.href ?? null"),`${baseUrl}favicon.ico`);
   for (let i=0;i<80 && !requests.some(r=>r.pathname===`${prefix}favicon.ico` && r.status===200);i++) await sleep(100);
   assert(requests.some(r=>r.pathname===`${prefix}favicon.ico` && r.status===200),'Browser did not load the project favicon');
   assert.equal(await run("document.querySelectorAll('.poi-marker').length"),dataset.transit.length);

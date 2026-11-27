@@ -12,7 +12,10 @@ const metrics = {
   education_count: ['Education', ''], food_count: ['Food', ''], shopping_count: ['Shopping', ''],
   public_service_count: ['Public services', ''], recreation_count: ['Recreation', '']
 };
+metrics.poi_outside_transit_count = ['POIs beyond 800 m', ''];
+metrics.poi_outside_transit_pct = ['POIs beyond 800 m', '%'];
 const categories = ['healthcare_count','education_count','food_count','shopping_count','public_service_count','recreation_count'];
+for (const key of categories) metrics[key.replace('_count','_density')] = [`${metrics[key][0]} density`, '/ km²'];
 const colours = ['#d9ece8','#a7d1c9','#67aca8','#378e94','#176778'];
 let data, districts = [], visible = [], selected = null, metric = 'poi_density_km2', thresholds = [];
 let paths = new Map(), buttons = new Map(), zoom = 1;
@@ -79,6 +82,18 @@ function updateSummary() {
   $('near-poi-total').textContent=number.format(m.poi_near_transit_count);
   $('near-transit-total').textContent=number.format(m.transit_with_poi_count);
   $('hash-label').textContent=`Source SHA-256: ${m.source.sha256}`;
+}
+function addComparisonMetrics(d) {
+  d.poi_outside_transit_count = d.poi_count - d.poi_near_transit_count;
+  d.poi_outside_transit_pct = d.poi_count ? 100 * d.poi_outside_transit_count / d.poi_count : null;
+  for (const key of categories) d[key.replace('_count','_density')] = d.area_km2 ? d[key] / d.area_km2 : null;
+  return d;
+}
+function median(key) {
+  const values = districts.map(d=>d[key]).filter(Number.isFinite).sort((a,b)=>a-b);
+  if (!values.length) return null;
+  const middle = Math.floor(values.length/2);
+  return values.length%2 ? values[middle] : (values[middle-1]+values[middle])/2;
 }
 function drawLegend() {
   const values=districts.map(d=>d[metric]).filter(v=>v!==null).sort((a,b)=>a-b);
@@ -182,7 +197,16 @@ function drawDetail() {
   panel.append(element('p','detail-sub',d.name_en||''),element('p','detail-id',`OSM relation ${d.district_id} · ${decimal.format(d.area_km2)} km²`));
   const cards=element('div','detail-metrics');cards.append(detailMetric(number.format(d.poi_count),'Mapped POIs'),detailMetric(number.format(d.transit_count),'Mapped transit features'),detailMetric(metricText(d.poi_near_transit_pct,'poi_near_transit_pct'),'POIs within 800 m of transit'),detailMetric(metricText(d.mean_nearest_poi_m,'mean_nearest_poi_m'),'Mean nearest POI (within 800 m)'));
   panel.append(cards);
+  const comparison = element('div','coverage-comparison');
+  const total = data.metadata.candidate_counts.poi_count;
+  const overall = total ? 100 * data.metadata.poi_near_transit_count / total : null;
+  comparison.append(element('strong','','Mapped POIs and transit proximity'),
+    element('span','',`${number.format(d.poi_near_transit_count)} within 800 m · ${number.format(d.poi_outside_transit_count)} beyond`),
+    element('span','',`District: ${metricText(d.poi_near_transit_pct,'poi_near_transit_pct')} · All 50 districts: ${metricText(overall,'poi_near_transit_pct')}`));
+  panel.append(comparison);
   const chosen=element('div','selected-metric');chosen.append(element('span','',`Map metric · ${metrics[metric][0]}`),element('strong','',metricText(d[metric])));panel.append(chosen);
+  const benchmark = element('p','metric-benchmark',`Median of 50 districts: ${metricText(median(metric))}`);
+  benchmark.id='metric-benchmark';panel.append(benchmark);
   panel.append(element('p','bar-title','POI category mix'));
   const bars=element('div','bars');
   categories.forEach(key=>{const row=element('div','bar-row');const track=element('div','bar-track');const fill=element('div','bar-fill');fill.style.width=`${d.poi_count?100*d[key]/d.poi_count:0}%`;track.append(fill);row.append(element('span','',metrics[key][0]),track,element('b','',number.format(d[key])));bars.append(row);});
@@ -200,13 +224,18 @@ function filter() {
   drawMap();drawList();drawDetail();
 }
 function setMetric(){metric=$('metric').value;$('minimum').max=String(Math.max(1,Math.ceil(Math.max(...districts.map(d=>d[metric]??0)))));$('minimum').value='0';drawLegend();filter();}
+function chooseQuestion(key) {
+  selected=null;zoom=1;$('search').value='';$('sort').value='desc';$('metric').value=key;setMetric();
+}
 function reset(){selected=null;zoom=1;$('metric').value='poi_density_km2';$('search').value='';$('sort').value='desc';$('show-city').checked=false;setMetric();}
 async function init(){
   try{
     const response=await fetch('data/districts.json');if(!response.ok)throw new Error(`HTTP ${response.status}`);
     data=await response.json();districts=data.districts;if(!Array.isArray(districts)||districts.length!==50)throw new Error('Invalid district dataset');
+    districts=districts.map(addComparisonMetrics);
     updateSummary();setMetric();
     $('metric').addEventListener('change',setMetric);$('minimum').addEventListener('input',filter);$('search').addEventListener('input',filter);$('sort').addEventListener('change',filter);$('show-city').addEventListener('change',()=>{zoom=1;drawMap();});$('reset').addEventListener('click',reset);
+    document.querySelectorAll('.question-buttons button').forEach(button=>button.addEventListener('click',()=>chooseQuestion(button.dataset.metric)));
     $('zoom-in').addEventListener('click',()=>{zoom=Math.min(4,zoom*1.5);applyZoom();});
     $('zoom-out').addEventListener('click',()=>{zoom=Math.max(1,zoom/1.5);applyZoom();});
     $('zoom-reset').addEventListener('click',()=>{zoom=1;applyZoom();});

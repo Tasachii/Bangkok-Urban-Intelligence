@@ -1,0 +1,36 @@
+Default district atlas and comparative metrics (local verification)
+
+$ node scripts/citywide/check_dashboard.mjs --screenshots
+PASS: root opens atlas, 50 district paths and rows, exact totals/time, derived proximity counts/category density and district median, pointer and keyboard selection, metric/threshold/search/sort/reset, zoom, wider city outline, desktop and 768/390/320 px layouts; no console errors or failed resources.
+
+$ node scripts/citywide/check_dashboard.mjs
+PASS: root opens atlas, 50 district paths and rows, exact totals/time, derived proximity counts/category density and district median, pointer and keyboard selection, metric/threshold/search/sort/reset, zoom, wider city outline, desktop and 768/390/320 px layouts; no console errors or failed resources.
+All four question shortcuts checked against independently calculated district rankings.
+
+$ node scripts/check_dashboard.mjs
+PASS: 311 markers/rows, actual pointer selection, keyboard selection, zoom, category and threshold filter, ID search, empty state, reset, source time, totals, favicon HTTP 200, desktop/390px/320px layouts; no console errors or failed resources.
+
+$ python3.11 -m unittest discover -s scripts -p 'test_*.py'
+Ran 11 tests in 0.032s
+OK
+
+$ python3.11 scripts/export_dashboard.py --check
+Verified 311 transit rows, 123556 transit–POI pairs; 74359 bytes.
+
+$ .venv/bin/python scripts/citywide/export.py --check
+Verified 50 district aggregates; 117,519 bytes.
+
+$ shasum -a 256 docs/data/transit.json docs/citywide/data/districts.json
+8dfbbea7f3db8bb2343e11b7fd8cefe5d1c1b84eaa5cbaad46c8cf08d3c030d4  docs/data/transit.json
+8ef1b3bb0ad0da44788131e2105d8a8e633f56ab1925bba989a984b2881455ac  docs/citywide/data/districts.json
+Both match the previous checked-in data exactly.
+
+$ actionlint
+$ node --check docs/app.js
+$ node --check docs/citywide/app.js
+$ node --check scripts/check_dashboard.mjs
+$ node --check scripts/citywide/check_dashboard.mjs
+$ git diff --check
+All exited 0, no output.
+
+No fetch or mutation of the PostGIS/dbt pipeline was needed. Browser tests used temporary profiles, loopback servers and free ports. The actual citywide and sample mart comparisons were read-only. Hosted GitHub Pages was not changed or verified.

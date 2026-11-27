@@ -9,7 +9,8 @@ import {fileURLToPath} from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const docs=path.join(root,'docs/citywide');
-const prefix='/bangkok-urban-intelligence/citywide/';
+const sitePrefix='/bangkok-urban-intelligence/';
+const prefix=`${sitePrefix}citywide/`;
 const browser=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'chromium');
 const profile=await mkdtemp(path.join(tmpdir(),'bangkok-citywide-'));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -18,13 +19,14 @@ const allowed=new Map([['',['index.html','text/html']],['index.html',['index.htm
 const failures=[];
 const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
+  if([sitePrefix,`${sitePrefix}index.html`].includes(url.pathname)){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(await readFile(path.join(root,'docs/index.html')));return;}
   if(url.pathname==='/bangkok-urban-intelligence/favicon.ico'){res.writeHead(200,{'Content-Type':'image/x-icon'}).end(await readFile(path.join(root,'docs/favicon.ico')));return;}
   const file=url.pathname.startsWith(prefix)&&allowed.get(url.pathname.slice(prefix.length));
   if(!file){failures.push(url.pathname);res.writeHead(404).end();return;}
   res.writeHead(200,{'Content-Type':`${file[1]}; charset=utf-8`}).end(await readFile(path.join(docs,file[0])));
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const url=`http://127.0.0.1:${server.address().port}${prefix}`;
+const url=`http://127.0.0.1:${server.address().port}${sitePrefix}`;
 const chrome=spawn(browser,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore'});
 let ws;
 try{
@@ -43,13 +45,21 @@ try{
   async function screenshot(name){if(!process.argv.includes('--screenshots'))return;const {cssContentSize:s}=await send('Page.getLayoutMetrics');const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width:s.width,height:s.height,scale:1}});await mkdir(path.join(docs,'images'),{recursive:true});await writeFile(path.join(docs,'images',name),Buffer.from(data,'base64'));}
   await send('Page.enable');await send('Runtime.enable');await viewport(1440,1080);await send('Page.navigate',{url});
   await waitFor("document.querySelectorAll('.district-shape').length===50 && !document.getElementById('content').hidden");
+  assert.equal(await run('location.pathname'),prefix);
   assert.equal(await run("document.querySelectorAll('.district-row').length"),50);
+  assert.equal(await run("document.querySelector('a[href=\"../sample.html\"]').pathname"),`${sitePrefix}sample.html`);
   assert.equal(await run("document.getElementById('kpi-poi').textContent"),dataset.metadata.candidate_counts.poi_count.toLocaleString('en-US'));
   assert.equal(await run("document.getElementById('kpi-transit').textContent"),dataset.metadata.candidate_counts.transit_count.toLocaleString('en-US'));
   assert.equal(await run("document.getElementById('snapshot-time').textContent"),dataset.metadata.source.upstream_timestamp_utc.replace('T',' ').replace('Z',''));
   assert.equal(await run('document.documentElement.scrollWidth <= innerWidth'),true);
   const selected=[...dataset.districts].sort((a,b)=>b.poi_density_km2-a.poi_density_km2||a.district_id-b.district_id)[0];
   assert.equal(await run("document.querySelector('.district-row[aria-current=true]').dataset.id"),String(selected.district_id));
+  const format=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+  const coverage=await run("document.querySelector('.coverage-comparison').textContent");
+  assert(coverage.includes(`${selected.poi_near_transit_count.toLocaleString('en-US')} within 800 m · ${(selected.poi_count-selected.poi_near_transit_count).toLocaleString('en-US')} beyond`));
+  assert(coverage.includes(`All 50 districts: ${format.format(100*dataset.metadata.poi_near_transit_count/dataset.metadata.candidate_counts.poi_count)}%`));
+  const values=dataset.districts.map(d=>d.poi_density_km2).sort((a,b)=>a-b);
+  assert.equal(await run("document.getElementById('metric-benchmark').textContent"),`Median of 50 districts: ${format.format((values[24]+values[25])/2)} / km²`);
   await screenshot('desktop.png');
   const target=await run(`(()=>{document.getElementById('district-map').scrollIntoView({block:'center',behavior:'instant'});for(const node of document.querySelectorAll('.district-shape')){if(node.dataset.id===${JSON.stringify(String(selected.district_id))})continue;const r=node.getBoundingClientRect();for(let y=r.top+r.height*.1;y<r.bottom;y+=Math.max(2,r.height/8))for(let x=r.left+r.width*.1;x<r.right;x+=Math.max(2,r.width/8))if(document.elementFromPoint(x,y)===node)return {x,y,id:node.dataset.id};}return null;})()`);
   assert(target,'No clickable district');
@@ -67,6 +77,12 @@ try{
   await run("document.getElementById('reset').click()");
   await run("(()=>{const m=document.getElementById('metric');m.value='healthcare_count';m.dispatchEvent(new Event('change'));const s=document.getElementById('sort');s.value='asc';s.dispatchEvent(new Event('change'));})()");
   const first=[...dataset.districts].sort((a,b)=>a.healthcare_count-b.healthcare_count||a.district_id-b.district_id)[0];assert.equal(await run("document.querySelector('.district-row').dataset.id"),String(first.district_id));
+  for(const [key,calculate] of [['poi_outside_transit_count',d=>d.poi_count-d.poi_near_transit_count],['poi_outside_transit_pct',d=>100*(d.poi_count-d.poi_near_transit_count)/d.poi_count],['healthcare_density',d=>d.healthcare_count/d.area_km2],['education_density',d=>d.education_count/d.area_km2]]){
+    await run(`document.querySelector(".question-buttons button[data-metric='${key}']").click()`);
+    assert.equal(await run("document.getElementById('metric').value"),key);
+    const top=[...dataset.districts].sort((a,b)=>calculate(b)-calculate(a)||a.district_id-b.district_id)[0];
+    assert.equal(await run("document.querySelector('.district-row').dataset.id"),String(top.district_id));
+  }
   await run(`(()=>{const s=document.getElementById('search');s.value=${JSON.stringify(district.name_th)};s.dispatchEvent(new Event('input'));})()`);
   assert.equal(await run("document.querySelectorAll('.district-row').length"),1);assert.equal(await run("document.getElementById('detail-title').textContent"),district.name_th);
   await run("(()=>{const s=document.getElementById('search');s.value='not-a-district';s.dispatchEvent(new Event('input'));})()");assert.equal(await run("document.querySelectorAll('.district-row').length"),0);assert.equal(await run("document.getElementById('map-empty').hidden"),false);
@@ -77,7 +93,7 @@ try{
   await run("document.getElementById('reset').click();window.scrollTo({top:0,behavior:'instant'})");
   for(const [w,h] of [[768,1024],[390,844],[320,700]]){await viewport(w,h);assert.equal(await run('document.documentElement.scrollWidth <= innerWidth'),true,`${w}px overflow`);if(w===390)await screenshot('mobile.png');}
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
-  console.log('PASS: 50 district paths and rows, exact totals/time, pointer and keyboard selection, metric/threshold/search/sort/reset, zoom, wider city outline, desktop and 768/390/320 px layouts; no console errors or failed resources.');
+  console.log('PASS: root opens atlas, 50 district paths and rows, exact totals/time, derived proximity counts/category density and district median, pointer and keyboard selection, metric/threshold/search/sort/reset, zoom, wider city outline, desktop and 768/390/320 px layouts; no console errors or failed resources.');
 }finally{
   ws?.close();chrome.kill('SIGTERM');
   await new Promise(resolve=>{if(chrome.exitCode!==null||chrome.signalCode!==null)resolve();else chrome.once('exit',resolve);});

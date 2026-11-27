@@ -94,14 +94,16 @@ The static export contains only 50 district aggregates and ODbL display geometry
 
 ## Dashboard and local checks
 
-The district atlas is available at `docs/citywide/index.html` and uses the committed district JSON without a backend. To preview it:
+The district atlas is available at `docs/citywide/index.html` and is the default destination from `docs/index.html`. The original sample remains at `docs/sample.html`. The atlas uses the committed district JSON without a backend. To preview it:
 
 ```bash
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
-# Open http://127.0.0.1:8080/citywide/
+# Open http://127.0.0.1:8080/
 node scripts/citywide/check_dashboard.mjs --screenshots
 ```
 
-The browser test serves the site under its intended repository subpath, opens a temporary Chrome profile and checks the 50 polygons, actual values, pointer and keyboard selection, search, category/threshold filters, ranking, zoom, wider city outline, reset, and responsive widths of 1440, 768, 390 and 320 pixels. It asserts no console errors or failed resources and removes only its own temporary profile. Use `CHROME_BIN` if Chrome is installed in a different location. The citywide JSON contract test also runs in normal CI without a PBF or database. The full PBF/DB integration is local, not a scheduled or hosted database service.
+The browser test serves the site under its intended repository subpath, opens a temporary Chrome profile and checks the root redirect, 50 polygons, actual values, pointer and keyboard selection, search, category/threshold filters, ranking, derived proximity counts and category density, district median, comparison shortcuts, zoom, wider city outline, reset, and responsive widths of 1440, 768, 390 and 320 pixels. It asserts no console errors or failed resources and removes only its own temporary profile. Use `CHROME_BIN` if Chrome is installed in a different location. The citywide JSON contract test also runs in normal CI without a PBF or database. The full PBF/DB integration is local, not a scheduled or hosted database service.
+
+The browser derives the outside-radius count as `poi_count - poi_near_transit_count`, and its share as that count divided by `poi_count`. Category densities divide the category count by the exported rounded area in km². The selected metric is compared with the unweighted median across the full district set, independent of filters; the citywide proximity percentage uses pooled POI counts. The derived values do not require a new export or modify the mart.
 
 [Desktop preview](docs/citywide/images/desktop.png) · [Mobile preview](docs/citywide/images/mobile.png) · [Aggregate data](docs/citywide/data/districts.json) · [ODbL notice](docs/citywide/data/LICENSE.txt)

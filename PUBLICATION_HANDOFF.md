@@ -4,17 +4,23 @@ The dashboard is ready for GitHub Pages from `main:/docs`. It is a self-containe
 
 ## Citywide district atlas
 
-The new independent citywide page is under `docs/citywide/`, with the original central sample still served at the repository root and linked from the new atlas. The README leads with the district atlas. The prospective citywide URL is `https://tasachii.github.io/bangkok-urban-intelligence/citywide/`; this update does not publish or verify that public route.
+The root page now opens the complete 50-district atlas at `docs/citywide/`. The original central sample is at `docs/sample.html` and links back to the atlas. Both the root URL and direct `/citywide/` route are intended for Pages; this update does not publish or verify the public routes.
 
 The dated Geofabrik PBF contains all 50 valid OSM district polygons. The full district union is 1,567.39 km²; the broader city relation is 1,643.53 km², leaving 76.14 km² outside the district union. The atlas explicitly describes the district-union scope. It uses 5,624 assigned transit features, 25,434 assigned POIs and 767,993 transit–POI pairs; zero geolocated candidates were inside the city but outside districts. Four boundary ties use the lowest district relation ID. No government geometry, raw PBF or individual point records are published.
 
 See [citywide reproduction and schema](CITYWIDE.md), [verification review](CITYWIDE_REVIEW.md) and [citywide validation](data/evidence/citywide-validation.txt). Both citywide dbt builds passed 5 models and 28 tests, with identical fingerprints. The separate district export and browser checks passed, and the legacy sample still matches its saved mart. Routine CI adds citywide public-data and JavaScript syntax tests but does not download a PBF.
 
+## District atlas as the default
+
+The atlas derives count and percentage of POIs beyond 800 m, six category densities and an unweighted median across all 50 districts for the selected map metric. The detail panel compares local proximity with the pooled district-union result. Four question shortcuts select the corresponding comparison. The category densities use the exported rounded full-geometry area; none of these views measures population, service adequacy, walking access or neighborhood quality. The actual published JSON files and accepted pipeline are unchanged. Both browser smoke tests passed (including entry from the repository root and all four comparison shortcuts), 11 export/data contract tests passed, and both read-only exports matched the live local PostGIS marts. JavaScript syntax, `actionlint` and whitespace checks passed. See [commands and results](data/evidence/citywide-default-checks.txt). No new source fetch, pipeline rebuild or hosted deployment was attempted.
+
 ## What is included
 
 | File | Purpose |
 | --- | --- |
-| `docs/index.html`, `styles.css`, `app.js` | Responsive coordinate map, selection details, category and count filters, searchable/sortable list and zoom controls |
+| `docs/index.html` | Root entry to the 50-district atlas |
+| `docs/citywide/` | District map, aggregate comparison, category density, proximity metrics and source |
+| `docs/sample.html`, `docs/styles.css`, `docs/app.js` | Original responsive central sample map, detail, filters and zoom |
 | `docs/data/transit.json` | Current aggregate transit mart, including source time and sample bounds |
 | `docs/data/LICENSE.txt` | OSM attribution and ODbL 1.0 notice |
 | `docs/favicon.ico` | Browser tab icon, linked relative to the site path |
@@ -36,7 +42,7 @@ python3.11 scripts/export_dashboard.py --check
 python3.11 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-Use any free local port in place of 8080. Open `http://127.0.0.1:8080/` in a browser. The page needs HTTP to fetch its relative JSON asset. The export runs a SELECT query against the existing project-scoped Compose PostGIS service. It rejects a synthetic source, a stale/inconsistent mart, duplicate rows, missing provenance and invalid counts, coordinates or distances. Repeating the export from the same batch produces the same bytes.
+Use any free local port in place of 8080. Open `http://127.0.0.1:8080/sample.html` for the central sample, or the root URL for the 50-district atlas. The page needs HTTP to fetch its relative JSON asset. The export runs a SELECT query against the existing project-scoped Compose PostGIS service. It rejects a synthetic source, a stale/inconsistent mart, duplicate rows, missing provenance and invalid counts, coordinates or distances. Repeating the export from the same batch produces the same bytes.
 
 To refresh data from a new real response, run `make db-up`, `make real`, `make load-real`, `make dbt-build`, then the two export commands. Use `make cached-real` in place of `make real` when the raw response and its matching source receipt or original manifest are available. Never export after a fixture load or before rebuilding the corresponding mart. Counts may change with a fresh source response, so refresh screenshots and measured documentation if publishing a different batch.
 
@@ -89,6 +95,6 @@ The selected radius is an illustration of inclusive 800-metre spheroidal distanc
 
 ## Deployment
 
-Once this branch is published to the intended GitHub repository, enable Pages using **Deploy from a branch**, choose `main` and `/docs`, and save. No build configuration is required. After Pages finishes, open the intended live URL and verify that the map loads, source metadata appears, a transit selection works and the JSON download resolves under the repository path. The local browser check already verifies that subpath layout; a public URL check can only happen after deployment.
+Once this branch is published to the intended GitHub repository, enable Pages using **Deploy from a branch**, choose `main` and `/docs`, and save. No build configuration is required. After Pages finishes, open the intended live URL and verify that the map loads, source metadata appears, a district selection and the sample link work and the JSON download resolves under the repository path. The local browser check already verifies that subpath layout; a public URL check can only happen after deployment.
 
 The local changes are ready to publish. No remote repository was created, no commit was pushed, and no Pages, account or billing settings were changed in this update. The project database remains loaded with the saved actual dataset.
