@@ -1,0 +1,25 @@
+Citywide validation (dated Geofabrik source; no Overpass requests)
+
+Source PBF: 330,964,194 bytes, MD5 11928c3dbcde29e2048859339d32127d matches Geofabrik.
+SHA-256 ee9594fbd757cdd62baad8682df624c9a10f2778b91c082248f998e5899b4c18
+PBF replication timestamp 2026-11-26T21:21:01Z.
+Boundary relation scan: 50 official name matches, 51 candidates; 50 valid distinct districts in the city, all city subarea members. See citywide-feasibility.json.
+Initial feature extraction: 63.29 s, max RSS 1,597,734,912 bytes; reference-complete subset 5,637,790 bytes.
+Repeat feature extraction: 46.29 s; all three boundary/feature artifact hashes matched. Manifest identity changed during a metadata-label correction, final manifest recorded in citywide-manifest.json.
+
+$ make -f citywide/Makefile load PYTHON=.venv/bin/python
+Loaded 36,805 point candidates and 50 districts.
+$ make -f citywide/Makefile build
+First: 5 table models, 28 data tests; PASS=33 WARN=0 ERROR=0 SKIP=0; 14.60 s.
+Second: 5 table models, 28 data tests; PASS=33 WARN=0 ERROR=0 SKIP=0; 16.08 s.
+$ diff -u data/evidence/citywide-stats-1.txt data/evidence/citywide-stats-2.txt
+Exit 0, identical fingerprints for raw points, districts, assignment, proximity, coverage and district summary.
+$ .venv/bin/python -m unittest discover -s scripts/citywide -p 'test_*.py'
+7 passed.
+$ .venv/bin/python scripts/citywide/export.py --check
+Verified 50 district aggregates; 117,519 bytes.
+$ shasum -a 256 docs/citywide/data/districts.json
+8ef1b3bb0ad0da44788131e2105d8a8e633f56ab1925bba989a984b2881455ac
+Actual indexed spatial join returned 767,993 pairs; observed execution time 1757.740 ms; see citywide-spatial-explain.txt.
+$ python3.11 scripts/export_dashboard.py --check
+Verified unchanged legacy sample: 311 transit rows, 123556 transit–POI pairs; 74359 bytes.

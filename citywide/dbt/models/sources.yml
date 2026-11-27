@@ -1,0 +1,17 @@
+version: 2
+sources:
+  - name: citywide_raw
+    schema: citywide_raw
+    tables:
+      - name: batches
+      - name: city_boundary
+      - name: districts
+        columns:
+          - name: relation_id
+            data_tests: [not_null, unique]
+          - name: name_th
+            data_tests: [not_null, unique]
+      - name: features
+        columns:
+          - name: feature_key
+            data_tests: [not_null, unique]

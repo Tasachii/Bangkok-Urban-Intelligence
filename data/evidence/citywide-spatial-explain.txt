@@ -1,0 +1,34 @@
+                                                                                                            QUERY PLAN                                                                                                            
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=375971.90..375971.91 rows=1 width=8) (actual time=1619.040..1633.618 rows=1 loops=1)
+   Buffers: shared hit=756468
+   ->  Gather  (cost=375971.79..375971.90 rows=1 width=8) (actual time=1616.037..1633.111 rows=2 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=756468
+         ->  Partial Aggregate  (cost=374971.79..374971.80 rows=1 width=8) (actual time=1517.105..1517.107 rows=1 loops=2)
+               Buffers: shared hit=756468
+               ->  Nested Loop  (cost=88.73..374821.17 rows=60246 width=0) (actual time=244.847..1493.952 rows=383996 loops=2)
+                     Buffers: shared hit=756468
+                     ->  Parallel Bitmap Heap Scan on stg_feature_assignment t  (cost=88.33..1487.46 rows=3675 width=32) (actual time=1.559..2.172 rows=2812 loops=2)
+                           Recheck Cond: ((feature_type = 'transit'::text) AND (status = 'assigned'::text))
+                           Heap Blocks: exact=355
+                           Buffers: shared hit=691
+                           ->  Bitmap Index Scan on ce801009b6fb57254193b370434a5c09  (cost=0.00..86.77 rows=6248 width=0) (actual time=1.418..1.418 rows=5624 loops=1)
+                                 Index Cond: ((feature_type = 'transit'::text) AND (status = 'assigned'::text))
+                                 Buffers: shared hit=7
+                     ->  Index Scan using d0e126dad727de30fd11ca9e6f295561 on stg_feature_assignment p  (cost=0.40..101.58 rows=1 width=32) (actual time=0.048..0.457 rows=137 loops=5624)
+                           Index Cond: (geog && _st_expand(t.geog, '800.01'::double precision))
+                           Filter: ((status = 'assigned'::text) AND (feature_type = 'poi'::text) AND st_dwithin(t.geog, geog, '800.01'::double precision, true) AND (st_distance(t.geog, geog, true) <= '800'::double precision))
+                           Rows Removed by Filter: 81
+                           Buffers: shared hit=755777
+ Planning:
+   Buffers: shared hit=309
+ Planning Time: 39.325 ms
+ JIT:
+   Functions: 22
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 17.400 ms, Inlining 0.000 ms, Optimization 32.902 ms, Emission 315.153 ms, Total 365.455 ms
+ Execution Time: 1757.740 ms
+(30 rows)
+

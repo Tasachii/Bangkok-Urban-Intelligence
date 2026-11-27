@@ -1,0 +1,28 @@
+version: 2
+models:
+  - name: stg_feature_assignment
+    columns:
+      - name: feature_key
+        data_tests: [not_null, unique]
+      - name: status
+        data_tests: [not_null]
+  - name: fct_transit_proximity
+    columns:
+      - name: transit_key
+        data_tests: [not_null, unique]
+  - name: fct_poi_coverage
+    columns:
+      - name: poi_key
+        data_tests: [not_null, unique]
+      - name: within_800m_of_transit
+        data_tests: [not_null]
+  - name: fct_district_summary
+    columns:
+      - name: district_id
+        data_tests: [not_null, unique]
+      - name: name_th
+        data_tests: [not_null, unique]
+  - name: quarantined_features
+    columns:
+      - name: feature_key
+        data_tests: [not_null, unique]

@@ -37,3 +37,55 @@ curl -fL https://download.geofabrik.de/asia/thailand/thailand-261126.osm.pbf.md5
 ```
 
 Large raw and intermediate files stay local and are excluded from Git. Keep the downloaded dated file for repeatability; newer extracts can change relation geometry or counts.
+
+## Actual point extraction and analytics
+
+The extractor selects mapped transit (`public_transport`, bus stops and selected railway features) and the six POI categories used by the earlier sample: healthcare, education, food, shopping, public services and recreation. For nodes it uses the mapped coordinate; for ways and relations it uses the bounding-box centre of their referenced members. These are representative points, not entrances or complete facility/route geometry. The OSM feature ID is the grain; duplicate representations of one real-world place remain possible.
+
+To keep memory bounded, the extractor selects relevant tags first and writes only a reference-complete candidate subset. Nodes are initially restricted to the city's bounding rectangle; classified ways and relations are selected from the PBF before their coordinates can be checked. Four selected relations lacked resolvable member geometry across Thailand, so they are excluded from spatial results and reported separately rather than labelled as missing Bangkok features. No public Overpass requests are made.
+
+```bash
+make -f citywide/Makefile extract PYTHON=.venv/bin/python
+make db-up
+make -f citywide/Makefile load PYTHON=.venv/bin/python
+make -f citywide/Makefile build
+make -f citywide/Makefile export PYTHON=.venv/bin/python
+.venv/bin/python scripts/citywide/export.py --check
+.venv/bin/python -m unittest discover -s scripts/citywide -p 'test_*.py'
+```
+
+The loader verifies artifact hashes, the dataset identity, ODbL license and 50 distinct district relations, then transactionally replaces only the `citywide_raw` snapshot. The independent dbt project writes `citywide_analytics`; it never modifies the earlier `raw` or `analytics_marts` tables. The model uses unmodified full polygons. `ST_Covers` includes boundary points; if several districts cover a point, the lowest OSM district relation ID is selected deterministically. Points within the city but outside the district union are quarantined separately from bounding-rectangle points outside the city.
+
+| Layer | Grain |
+| --- | --- |
+| `citywide_raw.batches` | One verified PBF extraction manifest per batch |
+| `citywide_raw.city_boundary` | One full OSM city multipolygon |
+| `citywide_raw.districts` | 50 full OSM district multipolygons |
+| `citywide_raw.features` | One unique geolocated OSM feature in the city bounding rectangle |
+| `citywide_analytics.stg_feature_assignment` | One raw feature + district ID, cover count and assignment status |
+| `citywide_analytics.quarantined_features` | Nonassigned feature with explicit status |
+| `citywide_analytics.fct_transit_proximity` | One assigned transit feature with nearby POI count and nearest POI distance |
+| `citywide_analytics.fct_poi_coverage` | One assigned POI with boolean `within_800m_of_transit` |
+| `citywide_analytics.fct_district_summary` | One district with area, category counts, densities and proximity metrics |
+
+The proximity metrics use spheroidal geography, with an indexed 800.01 m candidate filter and the exact inclusive `ST_Distance <= 800` cutoff. Pairs may cross district boundaries, but both features must be in the district union. `poi_near_transit_pct` divides POIs within 800 m of at least one transit feature by all mapped POIs in that district. Mean nearest distance excludes transit features with no POI inside the radius; mean POIs per transit includes zeros. Densities divide feature counts by full district geometry area in EPSG:32647. These are **mapped point proximity/counts**, not population coverage, road or walking access, safety, rent, service frequency or objective neighborhood quality.
+
+## Measured results
+
+| Measure | Actual saved PBF |
+| --- | ---: |
+| Geolocated bbox candidates | 36,805 |
+| District-assigned transit features | 5,624 |
+| District-assigned POI features | 25,434 |
+| Within city but no district | 0 |
+| Outside city polygon | 5,747 |
+| Multi-district boundary ties | 4 |
+| Transit–POI pairs within 800 m | 767,993 |
+| POIs within 800 m of at least one transit feature | 23,476 |
+| Transit features within 800 m of at least one POI | 5,575 |
+
+POI categories reconcile to 25,434: healthcare 687, education 966, food 7,090, shopping 9,726, public services 183 and recreation 6,782. The two PBF extraction passes produced identical boundary, district and feature artifact hashes. Subsequent load/build reruns produced identical raw and mart fingerprints. The measured candidate subset was 5,637,790 bytes; feature extraction took 63.29 s initially and 46.29 s on repeat (peak resident memory approximately 1.49 GiB initially). These are local observations, not performance promises.
+
+The two standalone dbt builds each passed 5 models and 28 tests. Tests independently compare all point assignments and per-district category counts, reconcile all indexed 800 m pairs using a separate 801 m candidate filter, and check a deterministic 30-transit all-pairs sample without a spatial candidate filter. The actual query plan shows a geography GiST index scan. See [manifest](data/evidence/citywide-manifest.json), [first stats](data/evidence/citywide-stats-1.txt), [repeat stats](data/evidence/citywide-stats-2.txt) and [query plan](data/evidence/citywide-spatial-explain.txt).
+
+The static export contains only 50 district aggregates and ODbL display geometry simplified at 15 metres in the same projected CRS, plus simplified city outline and source metadata. Full polygons remain in PostGIS for analysis. Published geometry is valid but display simplification may shift shared borders slightly. There are no individual transit or POI records in the citywide export.

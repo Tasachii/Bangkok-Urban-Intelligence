@@ -19,3 +19,7 @@ dbt/.user.yml
 
 # Offline citywide extracts and intermediate geometry (large, reproducible files)
 data/citywide/
+
+citywide/dbt/target/
+citywide/dbt/logs/
+citywide/dbt/.user.yml

@@ -1,0 +1,45 @@
+{
+  "source": {
+    "file": "thailand-261126.osm.pbf",
+    "bytes": 330964194,
+    "sha256": "ee9594fbd757cdd62baad8682df624c9a10f2778b91c082248f998e5899b4c18",
+    "md5": "11928c3dbcde29e2048859339d32127d",
+    "upstream_timestamp_utc": "2026-11-26T21:21:01Z",
+    "source_url": "https://download.geofabrik.de/asia/thailand/thailand-261126.osm.pbf",
+    "license": "ODbL-1.0",
+    "md5_verified": true
+  },
+  "district_count": 50,
+  "city_relation_id": 92277,
+  "bounds": [
+    100.3278772,
+    13.2191019,
+    100.9386039,
+    13.9551693
+  ],
+  "feature_count": 36805,
+  "source_candidates": {
+    "n": 22431,
+    "w": 49059,
+    "r": 1841
+  },
+  "source_candidate_scope": {
+    "n": "city_bounding_rectangle",
+    "w": "Thailand",
+    "r": "Thailand"
+  },
+  "unlocated_countrywide": {
+    "relation": 4
+  },
+  "candidate_counts": {
+    "poi": 29390,
+    "transit": 7415
+  },
+  "artifact_sha256": {
+    "city_boundary.geojson": "8800e3c7c0459750dfa839ee31465709ff97546d579a6224c2e060a8d791e9f9",
+    "districts.geojson": "02341f062fc53af835e6b8e63f20c65dc4326360938ac2e37a913327abbbd2f0",
+    "features.jsonl": "e3421276fdbff2004ec90623181f5ca201ccf60b7a7729f78a59d4a90e6a4ce7"
+  },
+  "extractor_sha256": "99cb39382daf7b4def45b89bdaae0bdbbda8f1ebb53d9188a3230842e8596753",
+  "batch_id": "371af889f07b855e4acae4481fcd1d8b13ec400c0dd9d60d6c518804a0c95c21"
+}
