@@ -1,29 +1,20 @@
-# Evidence policy
+# Recorded pipeline evidence
 
-`actual_manifest.json` is generated from a bounded live Overpass response and records its SHA-256,
-bounding box, timestamp and row counts. Raw and normalized API payloads are gitignored because they
-are reproducible and change as OpenStreetMap changes. `fixture_manifest.json` is generated from the
-small synthetic test fixture and is explicitly labeled `offline_fixture`.
+This directory records actual local pipeline runs. The main source was a bounded real Overpass response with OSM base time `2026-11-27T09:53:59Z`. The standard and radius-boundary fixtures are synthetic test data, not observations about Bangkok. Raw and normalized working files are not tracked by Git; see the manifests for source checksums and counts.
 
-The live source fetch and the database integration are separate evidence layers: a successful source
-manifest does not imply that Docker/PostGIS/dbt ran. Record database and dbt output only after those
-commands have actually succeeded.
+| Evidence | What it records |
+| --- | --- |
+| [Actual manifest](actual_manifest.json), [fixture manifest](fixture_manifest.json), [boundary manifest](boundary_manifest.json) | Source kind, upstream time, bounds, artifact hashes, counts, version and batch identity |
+| [Artifact checksums](artifact-sha256.txt) | Saved source and normalized/quarantine hashes |
+| [Unit tests](unit-tests.log), [database tests](postgis-regression.log), [lint](lint.log) | Python verification output |
+| [Fixture assertions](fixture-assertions.txt), [boundary assertions](boundary-assertions.txt) | Exact expected counts and inclusive radius checks |
+| [Fixture metrics](fixture-metric-check.txt), [boundary metrics](boundary-metric-check.txt), [actual metrics](real-metric-check.txt) | Independent distance and metric comparisons |
+| [Fixture build 1](dbt-fixture-1.log), [build 2](dbt-fixture-2.log), [actual build 1](dbt-real-1.log), [build 2](dbt-real-2.log) | Successful numbered dbt builds |
+| [Fixture stats 1](fixture-stats-1.txt), [stats 2](fixture-stats-2.txt), [actual stats 1](real-stats-1.txt), [stats 2](real-stats-2.txt) | Counts and fingerprints across repeated loads |
+| [Rerun comparison](rerun-comparison.txt), [lineage](real-lineage.txt), [query plan](spatial-explain.txt) | Identical repeated results, source-to-mart linkage and actual index usage |
 
-## Integration evidence
+| [Dashboard checks](dashboard-checks.txt) | Actual mart export comparison, browser checks, unit tests, lint and JSON checksum |
 
-The real input was fetched by the earlier worker; Dev2 replayed the same bytes, verified the
-source SHA-256, and tested PostgreSQL/PostGIS and dbt locally. See `artifact-sha256.txt`,
-`fixture-stats-*`, `real-stats-*`, `fixture-mart.txt` and `dbt-*.log` for measured results.
-The `.log` files include the tool output as observed; build/install traces are local-only.
-`actual_manifest.json` has the normalization timestamp from the cached replay, not the original
-fetch timestamp. The upstream response has `osm3s.timestamp_osm_base = 2026-11-27T09:53:59Z`.
-See [DEV_HANDOFF.md](../../DEV_HANDOFF.md) for the scope and limitations.
+Older baseline and failing regression logs are retained to show what the tests caught before corrections. The final numbered fixture and actual logs and passing radius-boundary log supersede those results. The current static dashboard uses the same saved actual batch; its public data is exported separately from the verified mart.
 
-## QA remediation (0.2.0)
-
-`boundary-red.log` records the original QA radius failure; `boundary-green.log`,
-`boundary-assertions.txt` and `boundary-metric-check.txt` contain the corrected exact-boundary
-verification on the same copied synthetic QA fixture. `d1-d4-red.log` records the initial failing
-publication and metadata regressions. Final numbered fixture/real logs and stats supersede the
-0.1.0 results. The manifests now contain batch identity, lineage and both artifact checksums.
-The current real input remains the earlier saved bounded response, not a new network fetch.
+See [pipeline verification and reproducibility](../../DEV_HANDOFF.md) for exact commands, schema, measurements and limitations, and [publication notes](../../PUBLICATION_HANDOFF.md) for the static dashboard checks.

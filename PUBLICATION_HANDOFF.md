@@ -1,0 +1,72 @@
+# Static dashboard publication
+
+The dashboard is ready for GitHub Pages from `main:/docs`. It is a self-contained HTML, CSS and JavaScript site with a local JSON dataset. No package install, build step, backend, external map tiles, account or API key is needed for the published page. The intended URL is [https://tasachii.github.io/bangkok-urban-intelligence/](https://tasachii.github.io/bangkok-urban-intelligence/). It has been tested locally, not deployed yet.
+
+## What is included
+
+| File | Purpose |
+| --- | --- |
+| `docs/index.html`, `styles.css`, `app.js` | Responsive coordinate map, selection details, category and count filters, searchable/sortable list and zoom controls |
+| `docs/data/transit.json` | Current aggregate transit mart, including source time and sample bounds |
+| `docs/data/LICENSE.txt` | OSM attribution and ODbL 1.0 notice |
+| `docs/.nojekyll` | Serve static files directly from GitHub Pages |
+| `docs/images/` | Screenshots captured from the tested desktop and mobile pages |
+| `scripts/export_dashboard.py` | Deterministic, read-only export and comparison with the current mart |
+| `scripts/test_export_dashboard.py` | Standalone export contract tests |
+| `scripts/check_dashboard.mjs` | Browser smoke test using an isolated local server and temporary Chrome profile |
+
+The existing Python ingestion, PostGIS schema, dbt models, Makefile and Docker configuration have not changed in this release. The site reads the saved actual OSM mart, not synthetic fixtures. It displays only transit IDs, names, coordinates, the radius, category counts, total POI count and nearest mapped POI distance. The JSON metadata also records the source, bounds, aggregate source counts, pipeline version and batch ID. There are no raw POI rows, OSM tags, database access details or secrets in the site dataset.
+
+## Export and local preview
+
+From the repository root, after the actual snapshot is loaded and dbt has passed:
+
+```bash
+python3.11 scripts/export_dashboard.py
+python3.11 scripts/export_dashboard.py --check
+python3.11 -m http.server 8080 --bind 127.0.0.1 --directory docs
+```
+
+Use any free local port in place of 8080. Open `http://127.0.0.1:8080/` in a browser. The page needs HTTP to fetch its relative JSON asset. The export runs a SELECT query against the existing project-scoped Compose PostGIS service. It rejects a synthetic source, a stale/inconsistent mart, duplicate rows, missing provenance and invalid counts, coordinates or distances. Repeating the export from the same batch produces the same bytes.
+
+To refresh data from a new real response, run `make db-up`, `make real`, `make load-real`, `make dbt-build`, then the two export commands. Use `make cached-real` in place of `make real` when the raw response is already available. Never export after a fixture load or before rebuilding the corresponding mart. Counts may change with a fresh source response, so refresh screenshots and measured documentation if publishing a different batch.
+
+## Local verification
+
+```bash
+python3.11 -m unittest discover -s scripts -p 'test_*.py'
+node scripts/check_dashboard.mjs --screenshots
+node --check docs/app.js
+make test PYTHON=.venv/bin/python
+make lint PYTHON=.venv/bin/python
+.venv/bin/python -m ruff check scripts
+docker compose config --quiet
+shasum -a 256 docs/data/transit.json
+```
+
+The browser check requires Node 22+ and Chrome/Chromium. Set `CHROME_BIN` to the browser executable if its default path is unavailable. It automatically starts a loopback server on a free port, serves only static site files under `/bangkok-urban-intelligence/`, uses an isolated temporary browser profile, then shuts both down. Passing `--screenshots` updates the desktop and mobile images. No other browser or service is stopped.
+
+| Check | Result |
+| --- | --- |
+| Export compared with live local mart | 311 transit rows; 123,556 transit–POI pairs; 74,359 bytes, exact match |
+| Export contract unit tests | 8 passed |
+| Browser smoke test | Passed: actual map pointer selection, keyboard selection, category and threshold filters, ID search, empty state, reset, zoom, source time and totals |
+| Responsive viewport checks | Passed at 1440, 390 and 320 px; no horizontal overflow or console errors |
+| JavaScript syntax | Passed |
+| Existing Python unit tests | 21 passed, 1 skipped (opt-in DB test not rerun in this read-only release) |
+| Existing lint, export lint, Compose config | Passed |
+| Export SHA-256 | `8dfbbea7f3db8bb2343e11b7fd8cefe5d1c1b84eaa5cbaad46c8cf08d3c030d4` |
+
+See [captured command output](data/evidence/dashboard-checks.txt), [desktop screenshot](docs/images/dashboard-desktop.png) and [mobile screenshot](docs/images/dashboard-mobile.png). The pipeline's earlier independent verification and schema details remain in [pipeline verification](DEV_HANDOFF.md). This release does not rerun the data-changing integration tests, because the accepted pipeline code is unchanged and the existing actual snapshot is used read-only.
+
+## Data and interpretation
+
+The export comes from batch `b033729315a52b185649af6ea4c7a02a60de10da0d68671f01e5341dd9b21025` with OSM base timestamp **2026-11-27 09:53:59 UTC**. Bounds are `13.73–13.76°N, 100.50–100.53°E`. The source contains 2,773 elements, with 2,760 accepted and 13 quarantined. The mart contains 311 transit features and counts 123,556 transit–POI pairs from 2,449 mapped POIs. Counts are not unique real-world facilities or city-wide estimates.
+
+The selected radius is an illustration of inclusive 800-metre spheroidal distance, not a walking region. The coordinate map has no street basemap; the sample edge clips the illustrated radius and POIs outside the bounds are not counted. There are no claims about objective livability, routes, rent or actual service access. OSM contributors are credited directly alongside the map and in the footer, with ODbL and source links. The downloadable aggregate data also includes an ODbL notice.
+
+## Deployment
+
+Once this branch is published to the intended GitHub repository, enable Pages using **Deploy from a branch**, choose `main` and `/docs`, and save. No build configuration is required. After Pages finishes, open the intended live URL and verify that the map loads, source metadata appears, a transit selection works and the JSON download resolves under the repository path. The local browser check already verifies that subpath layout; a public URL check can only happen after deployment.
+
+The local commit is ready for review and publication. No remote repository was created or pushed, and Pages, accounts and billing were not changed. The existing project database remains running with the actual dataset.

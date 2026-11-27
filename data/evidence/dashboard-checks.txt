@@ -1,0 +1,33 @@
+Static dashboard local verification
+
+$ python3.11 scripts/export_dashboard.py --check
+Verified 311 transit rows, 123556 transit–POI pairs; 74359 bytes.
+
+$ python3.11 -m unittest discover -s scripts -p test_*.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.014s
+
+OK
+
+$ node scripts/check_dashboard.mjs --screenshots
+PASS: 311 markers/rows, actual pointer selection, keyboard selection, zoom, category and threshold filter, ID search, empty state, reset, source time, totals, desktop/390px/320px layouts; no console errors.
+
+$ node --check docs/app.js
+
+$ make test PYTHON=.venv/bin/python
+PYTHONPATH=src .venv/bin/python -m pytest -q
+.....................s                                                   [100%]
+21 passed, 1 skipped in 0.06s
+
+$ make lint PYTHON=.venv/bin/python
+PYTHONPATH=src .venv/bin/python -m ruff check src tests
+All checks passed!
+
+$ .venv/bin/python -m ruff check scripts
+All checks passed!
+
+$ docker compose config --quiet
+
+$ shasum -a 256 docs/data/transit.json
+8dfbbea7f3db8bb2343e11b7fd8cefe5d1c1b84eaa5cbaad46c8cf08d3c030d4  docs/data/transit.json

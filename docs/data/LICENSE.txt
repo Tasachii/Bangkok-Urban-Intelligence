@@ -1,0 +1,11 @@
+Transit proximity aggregate dataset — central Bangkok sample
+
+Contains information from OpenStreetMap, made available under the Open Database
+License (ODbL) v1.0. This derived database is made available under ODbL 1.0.
+© OpenStreetMap contributors: https://www.openstreetmap.org/copyright
+ODbL 1.0 license text: https://opendatacommons.org/licenses/odbl/1-0/
+Source query service: https://overpass-api.de/api/interpreter
+
+The dataset contains one row per mapped transit feature, with coordinates and
+aggregate counts of nearby mapped POIs. The exact upstream data timestamp and
+geographic bounds are stored in transit.json. No individual POI rows are included.
