@@ -14,32 +14,27 @@
   <a class="skip-link" href="#explorer">Skip to the map explorer</a>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Bangkok Urban Intelligence home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Bangkok <strong>Urban Intelligence</strong></span></a>
-    <nav aria-label="Page"><a href="#explorer">Explore</a><a href="#method">Method</a><a href="https://github.com/tasachii/bangkok-urban-intelligence">Source code <span aria-hidden="true">↗</span></a></nav>
+    <nav aria-label="Page"><a href="#explorer">Explore</a><a href="#method">Method</a><a href="citywide/">50-district atlas ↗</a></nav>
   </header>
   <main>
     <section class="intro" aria-labelledby="title">
       <div class="intro-copy">
-        <p class="eyebrow"><span class="status-dot"></span> CENTRAL BANGKOK · OPEN DATA ATLAS</p>
-        <h1 id="title">What’s within <br class="desktop-break"><em>800 metres?</em></h1>
-        <p class="description">Explore the number and mix of mapped places near transit features in a small central Bangkok sample. Select a location to inspect its surroundings.</p>
-        <p style="margin:12px 0 0;font-size:14px;font-weight:650;color:#167e73"><a href="citywide/">Explore Bangkok’s 50-district atlas ↗</a></p>
+        <p class="eyebrow"><span class="status-dot"></span> CENTRAL BANGKOK · ORIGINAL SAMPLE</p>
+        <h1 id="title">What’s within <em>800 metres?</em></h1>
+        <p class="description">Choose a transit point to see mapped places within 800 metres.</p>
       </div>
-      <aside class="snapshot" aria-label="Data snapshot"><span class="snapshot-tag">SAVED OSM SNAPSHOT</span><div class="snapshot-time" id="snapshot-time">Loading…</div><span>Upstream map data time (UTC)</span><div class="snapshot-bounds" id="snapshot-bounds">—</div><span>Sample bounds · WGS84</span></aside>
+      <aside class="snapshot" aria-label="Data snapshot"><span class="snapshot-tag">Overpass · OSM snapshot</span><div><time class="snapshot-time" id="snapshot-time">Loading…</time> UTC</div></aside>
     </section>
 
-    <div class="stats" aria-label="Full sample statistics">
-      <div class="stat"><span class="stat-label">Mapped transit features</span><strong id="stat-transit">—</strong><span class="stat-note">One record per OSM feature</span></div>
-      <div class="stat"><span class="stat-label">Mapped points of interest</span><strong id="stat-pois">—</strong><span class="stat-note">In this sample, not the whole city</span></div>
-      <div class="stat"><span class="stat-label">Transit–POI matches</span><strong id="stat-pairs">—</strong><span class="stat-note">Pairs, not unique places</span></div>
-      <div class="stat radius-stat"><span class="stat-label">Proximity radius</span><strong>800<span class="unit"> m</span></strong><span class="stat-note">Inclusive geodesic distance</span></div>
-    </div>
     <section id="explorer" class="explorer" aria-labelledby="explorer-title">
-      <div class="section-heading"><div><p class="eyebrow">INTERACTIVE ATLAS</p><h2 id="explorer-title">Explore transit proximity</h2></div><p>Filter by a category or select a point on the map.</p></div>
+      <div class="section-heading"><div><h2 id="explorer-title">Transit map</h2></div></div>
       <div id="load-status" class="notice" role="status">Loading the saved data…</div>
       <div id="explorer-grid" class="explorer-grid" hidden>
         <article class="map-card" aria-label="Transit map">
           <div class="map-toolbar">
             <div class="field"><label for="metric">Colour by</label><select id="metric"><option value="total">All POIs</option><option value="healthcare">Healthcare</option><option value="education">Education</option><option value="food">Food</option><option value="shopping">Shopping</option><option value="public_service">Public services</option><option value="recreation">Recreation</option></select></div>
+            <div class="field search-control"><label class="search-label" for="search">Name or OSM ID</label>
+            <div class="search-box"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="search" placeholder="Find transit" autocomplete="off"></div></div>
             <div class="field range-field"><label for="minimum">Minimum count <output id="minimum-value" for="minimum">0</output></label><input id="minimum" type="range" min="0" max="1" value="0" step="1"></div>
             <button id="reset-filters" class="outline-button" type="button">Clear filters</button>
           </div>
@@ -60,7 +55,7 @@
             </div>
             <div class="map-legend"><div><span class="legend-title" id="legend-title">Mapped POIs</span><div class="legend-scale" id="legend-scale"></div></div><span class="ring-key"><i></i> Selected 800 m radius</span></div>
           </div>
-          <div class="map-caption"><span>Coordinate grid only; illustrated radius is clipped at the sample edge.</span><span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></span></div>
+          <div class="map-caption"><span>Sample bounds: <span class="snapshot-bounds" id="snapshot-bounds">—</span><br>Coordinate grid only; the radius is clipped at the sample edge.</span><span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></span></div>
         </article>
         <aside class="side-panel" aria-label="Transit selection">
           <section class="selection" aria-labelledby="selection-title">
@@ -69,21 +64,25 @@
           </section>
           <section class="locations" aria-labelledby="location-title">
             <div class="locations-heading"><h3 id="location-title">Transit locations</h3><span id="list-count" aria-live="polite">—</span></div>
-            <label class="search-label" for="search">Search name or OSM ID</label>
-            <div class="search-box"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="search" placeholder="Search transit…" autocomplete="off"></div>
             <div class="list-sort"><label for="sort">Sort by</label><select id="sort"><option value="metric-desc">Highest count</option><option value="metric-asc">Lowest count</option><option value="name">Name</option><option value="nearest">Nearest POI</option></select></div>
             <div id="location-list" class="location-list" aria-label="Matching transit locations"></div>
           </section>
         </aside>
       </div>
     </section>
+    <div class="stats" aria-label="Full sample statistics">
+      <div class="stat"><span class="stat-label">Mapped transit features</span><strong id="stat-transit">—</strong><span class="stat-note">One record per OSM feature</span></div>
+      <div class="stat"><span class="stat-label">Mapped points of interest</span><strong id="stat-pois">—</strong><span class="stat-note">In this sample, not the whole city</span></div>
+      <div class="stat"><span class="stat-label">Transit–POI matches</span><strong id="stat-pairs">—</strong><span class="stat-note">Pairs, not unique places</span></div>
+      <div class="stat radius-stat"><span class="stat-label">Proximity radius</span><strong>800<span class="unit"> m</span></strong><span class="stat-note">Straight-line distance, including 800 m</span></div>
+    </div>
     <section id="method" class="method" aria-labelledby="method-title">
       <div class="method-heading"><p class="eyebrow">READING THE DATA</p><h2 id="method-title">Proximity, not livability.</h2><p>The map describes the OpenStreetMap features in this particular sample. It does not measure quality of life or actual walking access.</p></div>
-      <div class="method-grid"><article><span class="method-icon" aria-hidden="true">◎</span><h3>Distance</h3><p>PostGIS measures spheroidal straight-line distance. A POI is counted when its distance is at most 800 m. The map ring is illustrative.</p></article><article><span class="method-icon" aria-hidden="true">▦</span><h3>Coverage</h3><p>Only points inside the bounded sample are available. POIs beyond the edge are missing from counts, and OSM coverage and tags vary.</p></article><article><span class="method-icon" aria-hidden="true">≋</span><h3>Interpretation</h3><p>A POI can count near several transit features. Ways and relations use representative centres. No routes, rent, service frequency or safety data.</p></article></div>
+      <div class="method-grid"><article><span class="method-icon" aria-hidden="true">◎</span><h3>Distance</h3><p>A place is counted when it is within 800 m of a mapped transit point, including exactly 800 m. Walking distance may be longer. The map ring is illustrative.</p></article><article><span class="method-icon" aria-hidden="true">▦</span><h3>Coverage</h3><p>Only points inside the bounded sample are available. POIs beyond the edge are missing from counts, and OSM coverage and tags vary.</p></article><article><span class="method-icon" aria-hidden="true">≋</span><h3>Interpretation</h3><p>A POI can count near several transit features. Ways and relations use representative centres. No routes, rent, service frequency or safety data.</p></article></div>
       <div class="source-line"><span><strong>Data:</strong> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="https://overpass-api.de/api/interpreter">Overpass API</a></span><a href="data/transit.json" download>Download aggregate mart JSON ↓</a></div>
     </section>
   </main>
-  <footer><span>Bangkok Urban Intelligence <span class="footer-divider">/</span> Geospatial data engineering project</span><span>Static snapshot · no live tracking or routing</span></footer>
+  <footer><span>Bangkok Urban Intelligence <span class="footer-divider">/</span> Geospatial data engineering project</span><span>Static snapshot · no live tracking or routing · <a href="https://github.com/tasachii/bangkok-urban-intelligence">Source code ↗</a></span></footer>
   <noscript><p class="notice">JavaScript is required for the interactive map. <a href="data/transit.json">Download the aggregate dataset.</a></p></noscript>
 </body>
 </html>

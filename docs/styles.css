@@ -146,7 +146,7 @@ button:disabled {
 main {
   max-width: 1480px;
   margin: auto;
-  padding: 43px 44px 36px;
+  padding: 24px 44px 36px;
 }
 
 .intro {
@@ -154,7 +154,7 @@ main {
   align-items: flex-end;
   justify-content: space-between;
   gap: 35px;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 
 .eyebrow {
@@ -182,10 +182,10 @@ h1,h2,h3,p {
 }
 
 h1 {
-  font-size: clamp(43px,5.2vw,76px);
+  font-size: clamp(36px,4.1vw,59px);
   letter-spacing: -.05em;
   line-height: 1.02;
-  margin: 0 0 18px;
+  margin: 0 0 10px;
   font-weight: 770;
 }
 
@@ -196,14 +196,14 @@ h1 em {
 
 .description {
   color: var(--sub);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.5;
   max-width: 660px;
   margin-bottom: 0;
 }
 
 .snapshot {
-  padding: 18px 0 9px 24px;
+  padding: 4px 0 4px 16px;
   border-left: 2px solid #9fc2bd;
   min-width: 275px;
   font-size: 12px;
@@ -220,11 +220,10 @@ h1 em {
 }
 
 .snapshot-time {
-  font-size: 19px;
+  font-size: 15px;
   font-weight: 740;
-  letter-spacing: -.06em;
+  letter-spacing: -.02em;
   color: var(--ink);
-  margin-top: 6px;
 }
 
 .snapshot-bounds {
@@ -232,7 +231,7 @@ h1 em {
   font-size: 12px;
   color: var(--ink);
   font-weight: 650;
-  margin-top: 12px;
+  margin-top: 3px;
 }
 
 .stats {
@@ -242,7 +241,7 @@ h1 em {
   border-radius: 16px;
   overflow: hidden;
   background: var(--panel);
-  margin-bottom: 38px;
+  margin-top: 20px;
   box-shadow: 0 4px 14px #16313e06;
 }
 
@@ -335,7 +334,8 @@ h1 em {
 }
 
 .map-toolbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr) auto;
   gap: 16px;
   padding: 16px 18px;
   align-items: flex-end;
@@ -797,7 +797,7 @@ input[type=range] {
   border-radius: 8px;
   padding: 0 11px;
   gap: 8px;
-  margin-top: 5px;
+  height: 38px;
   color: var(--sub);
 }
 
@@ -810,9 +810,9 @@ input[type=range] {
   border: 0;
   width: 100%;
   min-width: 0;
-  padding: 11px 0;
+  padding: 8px 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 12px;
   outline: none!important;
 }
 
@@ -1040,8 +1040,9 @@ footer {
     grid-template-columns: minmax(0,1.5fr) minmax(290px,1fr);
   }
   .map-toolbar {
-    gap: 10px;
-    padding: 13px 12px;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 8px;
+    padding: 11px;
   }
   .map-caption {
     display: block;
@@ -1078,10 +1079,10 @@ footer {
 
 @media(max-width:760px) {
   main {
-    padding: 25px 16px;
+    padding: 14px 12px 22px;
   }
   .site-header {
-    padding: 15px 16px;
+    padding: 11px 12px;
     gap: 6px;
   }
   .site-header nav {
@@ -1108,32 +1109,43 @@ footer {
   }
   .intro {
     display: block;
-    margin-bottom: 22px;
+    margin-bottom: 14px;
   }
+  .intro .eyebrow { margin-bottom: 6px; }
   .desktop-break {
     display: none;
   }
   h1 {
-    font-size: clamp(42px,9.5vw,64px);
-    margin-bottom: 13px;
+    font-size: clamp(31px,9.4vw,40px);
+    margin-bottom: 7px;
   }
   .description {
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.45;
   }
   .snapshot {
-    margin-top: 18px;
-    padding: 9px 0 9px 16px;
+    margin-top: 10px;
+    padding: 2px 0 2px 9px;
     min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 9px;
+    row-gap: 2px;
+    font-size: 11px;
+    line-height: 1.4;
   }
+  .snapshot-tag { letter-spacing: 0; }
   .snapshot-time {
-    font-size: 16px;
+    font-size: 12px;
   }
   .snapshot-bounds {
-    margin-top: 7px;
+    margin-top: 0;
+    font-size: 10px;
   }
   .stats {
     grid-template-columns: 1fr 1fr;
-    margin-bottom: 28px;
+    margin-top: 16px;
   }
   .stat {
     padding: 14px 15px;
@@ -1148,30 +1160,30 @@ footer {
     font-size: 28px;
   }
   .section-heading {
-    display: block;
+    display: flex;
+    align-items: center;
   }
   .section-heading h2 {
-    font-size: 24px;
-    margin-bottom: 7px;
+    font-size: 18px;
+    margin-bottom: 0;
   }
   .section-heading>p {
-    font-size: 12px;
+    font-size: 10px;
+    text-align: right;
   }
   .explorer-grid {
     grid-template-columns: minmax(0,1fr);
     gap: 13px;
   }
   .map-toolbar {
-    padding: 12px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
+    padding: 9px;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 7px;
   }
   .map-toolbar .outline-button {
-    grid-column: 1/-1;
-    justify-self: end;
-    padding: 7px 12px;
-    min-height: 33px;
+    justify-self: stretch;
+    padding: 7px 10px;
+    min-height: 38px;
   }
   .field select {
     width: 100%;
@@ -1267,7 +1279,7 @@ footer {
 
 @media(min-width:1250px) {
   h1 {
-    font-size: clamp(49px,4.7vw,67px);
+    font-size: clamp(44px,4.1vw,59px);
   }
   .desktop-break {
     display: none;
@@ -1283,6 +1295,8 @@ footer {
     padding-top: 9px;
   }
 }
+
+.map-caption .snapshot-bounds { display: inline; font-size: inherit; }
 
 .map-caption a {
   color: var(--teal);

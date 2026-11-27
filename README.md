@@ -6,7 +6,7 @@ An interactive map of Bangkok’s 50 districts that shows where public transport
 
 ![Bangkok district map, selected district details and ranked comparison](docs/citywide/images/desktop.png)
 
-[Mobile preview](docs/citywide/images/mobile.png) · [Original sample screenshot](docs/images/dashboard-desktop.png)
+[Mobile preview](docs/citywide/images/mobile.png) · [Original sample desktop preview](docs/images/dashboard-desktop.png) · [Original sample mobile preview](docs/images/dashboard-mobile.png)
 
 ## Contents
 
@@ -23,6 +23,8 @@ An interactive map of Bangkok’s 50 districts that shows where public transport
 I was curious about how Bangkok’s transit connects to the places people visit every day. I started with a small area in central Bangkok and wanted to see how the pattern changes across all 50 districts. The goal is to explore those differences, not to decide which neighborhood is best.
 
 ## What the atlas shows
+
+Both maps put the interactive explorer before the summary cards, with the metric and search controls directly above the map. This makes it easy to start exploring on a phone; select a district or transit point to see its details, then scroll down for the totals and data notes.
 
 - Choose a map metric, select a district and compare its values with the median across all 50 districts.
 - Search by Thai or English district name; filter by count, density or proximity.

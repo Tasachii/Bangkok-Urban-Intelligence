@@ -134,7 +134,7 @@ nav .active {
 main {
   max-width: 1510px;
   margin: auto;
-  padding: 34px 42px 38px;
+  padding: 24px 42px 38px;
 }
 
 .hero {
@@ -142,7 +142,7 @@ main {
   justify-content: space-between;
   gap: 30px;
   align-items: center;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
 }
 
 .eyebrow {
@@ -171,7 +171,7 @@ h1,h2,h3,p {
 }
 
 h1 {
-  font-size: clamp(39px,4.6vw,66px);
+  font-size: clamp(36px,4.1vw,59px);
   letter-spacing: -.045em;
   line-height: 1.02;
   max-width: 1000px;
@@ -194,7 +194,7 @@ h1 em {
 .snapshot {
   border-left: 2px solid #8db7b9;
   min-width: 215px;
-  padding: 5px 0 5px 18px;
+  padding: 4px 0 4px 16px;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -214,14 +214,10 @@ h1 em {
 .snapshot time {
   font-weight: 750;
   color: var(--ink);
-  font-size: 18px;
-  letter-spacing: -.04em;
+  font-size: 15px;
+  letter-spacing: -.02em;
 }
 
-.snapshot-detail {
-  margin-top: 9px;
-  color: var(--ink);
-}
 
 .kpis {
   display: grid;
@@ -230,7 +226,7 @@ h1 em {
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-  margin-bottom: 29px;
+  margin-top: 20px;
 }
 
 .kpis article {
@@ -327,9 +323,10 @@ h2 {
 
 .map-tools {
   padding: 13px 15px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.2fr) auto;
   align-items: end;
-  gap: 12px;
+  gap: 10px;
 }
 
 .field {
@@ -354,6 +351,8 @@ h2 {
   font-size: 12px;
   max-width: 100%;
 }
+
+.field select { width: 100%; }
 
 .range-field {
   flex: 1;
@@ -747,7 +746,7 @@ input[type=range] {
   border: 1px solid var(--line);
   border-radius: 7px;
   padding: 0 10px;
-  margin-top: 5px;
+  height: 37px;
 }
 
 .search-field:focus-within {
@@ -765,8 +764,8 @@ input[type=range] {
   width: 100%;
   border: 0;
   background: transparent;
-  padding: 10px 0;
-  font-size: 13px;
+  padding: 8px 0;
+  font-size: 12px;
   outline: none!important;
 }
 
@@ -1037,11 +1036,12 @@ footer a {
     grid-template-columns: minmax(0,1.4fr) minmax(290px,1fr);
   }
   .map-tools {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
     gap: 8px;
     padding: 11px;
   }
-  .map-tools select {
-    max-width: 155px;
+  .map-tools .button {
+    justify-self: end;
   }
   .map-footer {
     display: block;
@@ -1071,10 +1071,10 @@ footer a {
 
 @media(max-width:760px) {
   main {
-    padding: 22px 14px;
+    padding: 14px 12px 22px;
   }
   .header-inner {
-    padding: 13px 14px;
+    padding: 11px 12px;
     gap: 5px;
   }
   .brand {
@@ -1104,30 +1104,40 @@ footer a {
   }
   .hero {
     display: block;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
+  }
+  .hero .eyebrow {
+    margin-bottom: 6px;
   }
   h1 {
-    font-size: 43px;
+    font-size: clamp(31px,9.4vw,40px);
     line-height: 1.02;
-    margin-bottom: 11px;
+    margin-bottom: 7px;
   }
   .lead>p:last-child {
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.45;
   }
   .snapshot {
-    margin-top: 15px;
-    padding: 6px 0 6px 13px;
+    margin-top: 10px;
+    padding: 2px 0 2px 9px;
     min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 9px;
+    row-gap: 2px;
+    align-items: baseline;
   }
-  .snapshot-detail {
-    margin-top: 5px;
+  .snapshot-label {
+    font-size: 10px;
+    letter-spacing: 0;
   }
   .snapshot time {
-    font-size: 17px;
+    font-size: 12px;
   }
   .kpis {
     grid-template-columns: repeat(2,1fr);
-    margin-bottom: 23px;
+    margin-top: 16px;
   }
   .kpis article:nth-child(2) {
     border-right: 0;
@@ -1142,7 +1152,7 @@ footer a {
     align-items: center;
   }
   .section-heading h2 {
-    font-size: 20px;
+    font-size: 18px;
   }
   .scope-tag {
     font-size: 9px;
@@ -1154,18 +1164,18 @@ footer a {
   }
   .map-tools {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 7px;
+    padding: 9px;
   }
   .map-tools select {
     max-width: 100%;
     width: 100%;
   }
   .map-tools .button {
-    grid-column: 1/-1;
-    justify-self: end;
-    padding: 7px 11px;
-    min-height: 32px;
+    justify-self: stretch;
+    padding: 7px 10px;
+    min-height: 37px;
   }
   .map-meta {
     font-size: 8px;
@@ -1179,7 +1189,6 @@ footer a {
     padding: 8px;
   }
   .map-stage svg {
-    min-height: 260px;
     max-height: 480px;
   }
   .map-note {

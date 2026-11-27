@@ -61,9 +61,47 @@ try {
     const {data} = await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width:s.width,height:s.height,scale:1}});
     const output = path.join(docs,'images'); await mkdir(output,{recursive:true}); await writeFile(path.join(output,name),Buffer.from(data,'base64'));
   }
+  async function checkMapFirst(width,height) {
+    await run("window.scrollTo({top:0,behavior:'instant'})");
+    const layout=await run(`(()=>{
+      const points=[...document.querySelectorAll('.poi-marker')].map(p=>p.getBoundingClientRect());
+      const top=Math.min(...points.map(r=>r.top)),bottom=Math.max(...points.map(r=>r.bottom));
+      const metric=document.getElementById('metric'),search=document.getElementById('search'),map=document.getElementById('map'),stats=document.querySelector('.stats');
+      return {top,bottom,visible:Math.max(0,Math.min(innerHeight,bottom)-Math.max(0,top)),
+        controlsBeforeMap:[metric,search].every(el=>Boolean(el.compareDocumentPosition(map)&Node.DOCUMENT_POSITION_FOLLOWING)&&el.getBoundingClientRect().bottom<=map.getBoundingClientRect().top),
+        mapBeforeStats:Boolean(map.compareDocumentPosition(stats)&Node.DOCUMENT_POSITION_FOLLOWING)&&map.getBoundingClientRect().bottom<=stats.getBoundingClientRect().top};
+    })()`);
+    assert(layout.controlsBeforeMap&&layout.mapBeforeStats,`Map-first DOM/layout order failed at ${width}px`);
+    assert(layout.visible>=(width===390?210:width===320?150:350),`Too little transit geometry above the fold at ${width}px: ${layout.visible}`);
+    const listFits=await run(`(()=>{
+      const list=document.getElementById('location-list'),row=list.querySelector('.location-row'),value=row.querySelector('.location-count');
+      return list.scrollWidth<=list.clientWidth+1&&value.getBoundingClientRect().right<=list.getBoundingClientRect().right;
+    })()`);
+    assert(listFits,`Transit ranking clipped at ${width}px`);
+    if(process.env.UI_PREVIEW_DIR){
+      const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+      await mkdir(process.env.UI_PREVIEW_DIR,{recursive:true});
+      await writeFile(path.join(process.env.UI_PREVIEW_DIR,`sample-${width}.png`),Buffer.from(data,'base64'));
+    }
+    console.log(`${width}x${height}: transit markers y=${Math.round(layout.top)}–${Math.round(layout.bottom)}, ${Math.round(layout.visible)}px visible above fold; controls before map, map before totals.`);
+  }
+  async function checkMobileSelection(){
+    const transit=dataset.transit.find(t=>t.id!==first.id);
+    await run("document.getElementById('search').focus()");
+    await send('Input.insertText',{text:transit.id});
+    assert.equal(await run("document.querySelector('.location-row[aria-current=true]').dataset.id"),transit.id);
+    await run("document.getElementById('reset-filters').click()");
+    assert.equal(await run("document.querySelectorAll('.location-row').length"),dataset.transit.length);
+    const target=await run(`(()=>{for(const node of document.querySelectorAll('.poi-marker')){const r=node.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(node.dataset.id!==${JSON.stringify(first.id)}&&document.elementFromPoint(x,y)===node)return {x,y,id:node.dataset.id};}return null;})()`);
+    assert(target,'No visible clickable marker on mobile');
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',x:target.x,y:target.y,button:'left',clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:target.x,y:target.y,button:'left',clickCount:1});
+    assert.equal(await run("document.querySelector('.location-row[aria-current=true]').dataset.id"),target.id);
+  }
   await send('Page.enable'); await send('Runtime.enable'); await viewport(1440,1080);
   await send('Page.navigate',{url}); await waitFor("document.querySelectorAll('.poi-marker').length > 0 && !document.getElementById('explorer-grid').hidden");
   assert.equal(await run("document.querySelector('link[rel~=icon]')?.href ?? null"),`${baseUrl}favicon.ico`);
+  assert.equal(await run(`document.querySelector('.site-header nav a[href="citywide/"]').pathname`),`${prefix}citywide/`);
   for (let i=0;i<80 && !requests.some(r=>r.pathname===`${prefix}favicon.ico` && r.status===200);i++) await sleep(100);
   assert(requests.some(r=>r.pathname===`${prefix}favicon.ico` && r.status===200),'Browser did not load the project favicon');
   assert.equal(await run("document.querySelectorAll('.poi-marker').length"),dataset.transit.length);
@@ -73,6 +111,7 @@ try {
   assert.equal(await run("document.getElementById('snapshot-time').textContent"),dataset.metadata.upstream_timestamp_utc.replace('T',' ').replace('Z',''));
   let first = [...dataset.transit].sort((a,b)=>b.total-a.total||a.id.localeCompare(b.id))[0];
   assert.equal(await run("document.querySelector('.location-row[aria-current=true]').dataset.id"),first.id);
+  await checkMapFirst(1440,1080);
   if(screenshots) await capture('dashboard-desktop.png');
   // Click a visible map marker that is not covered by another marker.
   const target = await run(`(()=>{document.getElementById('map').scrollIntoView({block:'center',behavior:'instant'});for(const node of document.querySelectorAll('.poi-marker')){let r=node.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(node.dataset.id!==${JSON.stringify(first.id)} && document.elementFromPoint(x,y)===node)return {x,y,id:node.dataset.id};}return null;})()`);
@@ -110,9 +149,14 @@ try {
   await viewport(390,844,true);
   assert.equal(await run('document.documentElement.scrollWidth <= innerWidth'),true,'Mobile overflow');
   assert.equal(await run("window.getComputedStyle(document.getElementById('explorer-grid')).gridTemplateColumns.split(' ').length"),1);
+  await send('Page.reload');await waitFor("document.querySelectorAll('.poi-marker').length > 0 && !document.getElementById('explorer-grid').hidden");
+  await checkMapFirst(390,844);
   if(screenshots) await capture('dashboard-mobile.png');
+  await checkMobileSelection();
   await viewport(320,700,true);
   assert.equal(await run('document.documentElement.scrollWidth <= innerWidth'),true,'320px overflow');
+  await send('Page.reload');await waitFor("document.querySelectorAll('.poi-marker').length > 0 && !document.getElementById('explorer-grid').hidden");
+  await checkMapFirst(320,700);
   assert.deepEqual(errors,[]);
   assert.deepEqual(requests.filter(request=>request.status>=400),[],'Unexpected failed resource requests');
   console.log(`PASS: ${dataset.transit.length} markers/rows, actual pointer selection, keyboard selection, zoom, category and threshold filter, ID search, empty state, reset, source time, totals, favicon HTTP 200, desktop/390px/320px layouts; no console errors or failed resources.`);

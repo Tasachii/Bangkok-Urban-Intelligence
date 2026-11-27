@@ -43,6 +43,44 @@ try{
   async function waitFor(expression){for(let i=0;i<80;i++){if(await run(expression))return;await sleep(100);}throw new Error(`Timed out: ${expression}`);}
   async function viewport(width,height){await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<768,screenWidth:width,screenHeight:height});await sleep(80);}
   async function screenshot(name){if(!process.argv.includes('--screenshots'))return;const {cssContentSize:s}=await send('Page.getLayoutMetrics');const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width:s.width,height:s.height,scale:1}});await mkdir(path.join(docs,'images'),{recursive:true});await writeFile(path.join(docs,'images',name),Buffer.from(data,'base64'));}
+  async function checkMapFirst(width,height){
+    await run("window.scrollTo({top:0,behavior:'instant'})");
+    const layout=await run(`(()=>{
+      const shapes=[...document.querySelectorAll('.district-shape')].map(p=>p.getBoundingClientRect());
+      const top=Math.min(...shapes.map(r=>r.top)), bottom=Math.max(...shapes.map(r=>r.bottom));
+      const metric=document.getElementById('metric'),search=document.getElementById('search'),map=document.getElementById('district-map'),kpis=document.querySelector('.kpis');
+      return {top,bottom,visible:Math.max(0,Math.min(innerHeight,bottom)-Math.max(0,top)),
+        controlsBeforeMap:[metric,search].every(el=>Boolean(el.compareDocumentPosition(map)&Node.DOCUMENT_POSITION_FOLLOWING)&&el.getBoundingClientRect().bottom<=map.getBoundingClientRect().top),
+        mapBeforeKpis:Boolean(map.compareDocumentPosition(kpis)&Node.DOCUMENT_POSITION_FOLLOWING)&&map.getBoundingClientRect().bottom<=kpis.getBoundingClientRect().top};
+    })()`);
+    assert(layout.controlsBeforeMap&&layout.mapBeforeKpis,`Map-first DOM/layout order failed at ${width}px`);
+    assert(layout.visible>=(width===390?200:width===320?150:350),`Too little district geometry above the fold at ${width}px: ${layout.visible}`);
+    const listFits=await run(`(()=>{
+      const list=document.getElementById('district-list'),row=list.querySelector('.district-row'),value=row.querySelector('.metric-value');
+      return list.scrollWidth<=list.clientWidth+1&&value.getBoundingClientRect().right<=list.getBoundingClientRect().right;
+    })()`);
+    assert(listFits,`District ranking clipped at ${width}px`);
+    if(process.env.UI_PREVIEW_DIR){
+      const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+      await mkdir(process.env.UI_PREVIEW_DIR,{recursive:true});
+      await writeFile(path.join(process.env.UI_PREVIEW_DIR,`atlas-${width}.png`),Buffer.from(data,'base64'));
+    }
+    console.log(`${width}x${height}: district geometry y=${Math.round(layout.top)}–${Math.round(layout.bottom)}, ${Math.round(layout.visible)}px visible above fold; controls before map, map before totals.`);
+  }
+  async function checkMobileSelection(){
+    const district=dataset.districts.find(d=>d.district_id!==selected.district_id);
+    await run("document.getElementById('search').focus()");
+    await send('Input.insertText',{text:String(district.district_id)});
+    assert.equal(await run("document.querySelectorAll('.district-row').length"),1);
+    assert.equal(await run("document.getElementById('detail-title').textContent"),district.name_th);
+    await run("document.getElementById('reset').click()");
+    assert.equal(await run("document.querySelectorAll('.district-row').length"),50);
+    const target=await run(`(()=>{for(const node of document.querySelectorAll('.district-shape:not([aria-pressed=true])')){const r=node.getBoundingClientRect();for(let y=r.top+2;y<r.bottom;y+=3)for(let x=r.left+2;x<r.right;x+=3){if(document.elementFromPoint(x,y)===node)return {x,y,id:node.dataset.id};}}return null;})()`);
+    assert(target,'No clickable district on mobile');
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',x:target.x,y:target.y,button:'left',clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:target.x,y:target.y,button:'left',clickCount:1});
+    assert.equal(await run("document.querySelector('.district-row[aria-current=true]').dataset.id"),target.id);
+  }
   await send('Page.enable');await send('Runtime.enable');await viewport(1440,1080);await send('Page.navigate',{url});
   await waitFor("document.querySelectorAll('.district-shape').length===50 && !document.getElementById('content').hidden");
   assert.equal(await run('location.pathname'),prefix);
@@ -60,7 +98,7 @@ try{
   assert(coverage.includes(`All 50 districts: ${format.format(100*dataset.metadata.poi_near_transit_count/dataset.metadata.candidate_counts.poi_count)}%`));
   const values=dataset.districts.map(d=>d.poi_density_km2).sort((a,b)=>a-b);
   assert.equal(await run("document.getElementById('metric-benchmark').textContent"),`Median of 50 districts: ${format.format((values[24]+values[25])/2)} / km²`);
-  await screenshot('desktop.png');
+  await checkMapFirst(1440,1080);await screenshot('desktop.png');
   const target=await run(`(()=>{document.getElementById('district-map').scrollIntoView({block:'center',behavior:'instant'});for(const node of document.querySelectorAll('.district-shape')){if(node.dataset.id===${JSON.stringify(String(selected.district_id))})continue;const r=node.getBoundingClientRect();for(let y=r.top+r.height*.1;y<r.bottom;y+=Math.max(2,r.height/8))for(let x=r.left+r.width*.1;x<r.right;x+=Math.max(2,r.width/8))if(document.elementFromPoint(x,y)===node)return {x,y,id:node.dataset.id};}return null;})()`);
   assert(target,'No clickable district');
   await send('Input.dispatchMouseEvent',{type:'mousePressed',x:target.x,y:target.y,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:target.x,y:target.y,button:'left',clickCount:1});
@@ -91,7 +129,7 @@ try{
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',text:'\r',unmodifiedText:'\r',windowsVirtualKeyCode:13});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   assert.equal(await run("document.querySelector('.district-row[aria-current=true]').dataset.id"),id);
   await run("document.getElementById('reset').click();window.scrollTo({top:0,behavior:'instant'})");
-  for(const [w,h] of [[768,1024],[390,844],[320,700]]){await viewport(w,h);assert.equal(await run('document.documentElement.scrollWidth <= innerWidth'),true,`${w}px overflow`);if(w===390)await screenshot('mobile.png');}
+  for(const [w,h] of [[768,1024],[390,844],[320,700]]){await viewport(w,h);assert.equal(await run('document.documentElement.scrollWidth <= innerWidth'),true,`${w}px overflow`);if(w===390||w===320){await send('Page.reload');await waitFor("document.querySelectorAll('.district-shape').length===50 && !document.getElementById('content').hidden");await checkMapFirst(w,h);if(w===390){await screenshot('mobile.png');await checkMobileSelection();}}}
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
   console.log('PASS: root opens atlas, 50 district paths and rows, exact totals/time, derived proximity counts/category density and district median, pointer and keyboard selection, metric/threshold/search/sort/reset, zoom, wider city outline, desktop and 768/390/320 px layouts; no console errors or failed resources.');
 }finally{
