@@ -8,6 +8,14 @@ The output is an **OSM mapping-density/proximity indicator**, not an objective l
 does not include rent, traffic, safety, accessibility barriers, service frequency, or route-network
 travel time.
 
+## Independent QA
+
+The v0.2.0 local MVP passed independent QA: 22 Python/PostGIS tests, eight complete dbt builds
+(29 data tests and two models per build), a fresh real-data download and rebuild, exact-distance
+boundary verification, snapshot replay, and failed-publication/lineage checks. The tested code
+snapshot is commit `c0044dbb5699d99ff4119a42ce3144699ce1b06c`. The result covers a bounded central
+Bangkok OSM sample, not the entire city or multiple independent data providers.
+
 ## Architecture
 
 ```text
