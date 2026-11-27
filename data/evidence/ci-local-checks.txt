@@ -38,3 +38,5 @@ $ shasum -a 256 docs/data/transit.json src/bangkok_urban/ingest.py
 2f36784b72d60cf512d07d16b8b02498918959afe35fc7db65812ec6ba0dd042  src/bangkok_urban/ingest.py
 
 Hosted workflow execution remains pending publication. Local checks did not create or remove Compose resources or fetch a new OSM snapshot.
+
+Follow-up: 62 consecutive browser smoke runs exited 0, including 42 runs in an owned temporary directory with zero leftover profiles. The initial ENOTEMPTY did not recur. See browser-cleanup-retest.txt for commands and the remaining uncertainty.

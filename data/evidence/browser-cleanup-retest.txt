@@ -1,0 +1,52 @@
+Chrome profile cleanup retest
+
+Initial observation (recorded in ci-local-checks.txt): the dashboard smoke test
+printed PASS for all interactions, then exited 1 while recursively removing
+its own temporary Chrome profile. Node 23.10.0 reported ENOTEMPTY, errno -66,
+syscall rmdir, at the profile's Default directory. Only that failed run's
+profile was removed after Chrome exited.
+
+Retest environment: same local Chrome, Darwin arm64, Node v23.10.0.
+No application or pipeline files were changed, and no database was accessed.
+
+1. Run the unchanged harness sequentially with TMPDIR set to a temporary
+   directory owned by the test. After each invocation, count only profiles
+   inside that owned directory. The retest used batches of 12 and 30 runs:
+
+   python3.11 - <<'PY'
+   import os, subprocess, tempfile
+   from pathlib import Path
+   with tempfile.TemporaryDirectory(prefix='bangkok-smoke-repro-') as scratch:
+       env = {**os.environ, 'TMPDIR': scratch}
+       for i in range(1, 43):
+           result = subprocess.run(['node', 'scripts/check_dashboard.mjs'],
+               env=env, capture_output=True, text=True, timeout=35)
+           profiles = list(Path(scratch).glob('bangkok-dashboard-*'))
+           print(i, result.returncode, len(profiles))
+           assert result.returncode == 0 and not profiles
+   PY
+
+   Observed: runs 01–12 and 13–42 all exited 0; all 42 reported
+   profiles_left=0. No cleanup error recurred.
+
+2. Repeat using the normal system temporary directory, matching the initial
+   environment (same harness, no TMPDIR override):
+
+   python3.11 - <<'PY'
+   import subprocess
+   for i in range(1, 21):
+       result = subprocess.run(['node', 'scripts/check_dashboard.mjs'],
+           capture_output=True, text=True, timeout=35)
+       print(i, result.returncode)
+       assert result.returncode == 0
+   PY
+
+   Observed: default temp runs 01–20 all exited 0.
+
+Total: 62 consecutive successful smoke runs, including 42 independently
+checked for leftover profiles. The earlier one-time ENOTEMPTY did not
+recur. Its cause cannot be established conclusively from these runs;
+a transient filesystem/process-shutdown race is plausible but unproven.
+The browser harness is unchanged pending a decision on a bounded removal
+retry. Hosted CI checks JavaScript syntax, not this browser harness's
+runtime behavior.

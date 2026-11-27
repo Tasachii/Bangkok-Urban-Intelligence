@@ -67,7 +67,7 @@ The [CI workflow](.github/workflows/ci.yml) is configured for pushes, pull reque
 
 The optional manual input `refresh_real_osm` fetches a fresh bounded response, builds dbt and verifies a temporary real-data export without replacing the published JSON. The workflow has read-only repository permissions and no scheduled fetch or stored credentials.
 
-The workflow passed local `actionlint` validation, and the unchanged local mart still matches the checked-in JSON. Hosted execution is pending the next push; the full browser test is a separate local check. See [CI local checks](data/evidence/ci-local-checks.txt).
+The workflow passed local `actionlint` validation, and the unchanged local mart still matches the checked-in JSON. Hosted execution is pending the next push; the full browser test is a separate local check. See [CI local checks](data/evidence/ci-local-checks.txt). The initial local browser run passed all interactions but exited 1 during temporary-profile removal (`ENOTEMPTY`). Subsequent retesting produced 62 clean exits, including 42 runs in a dedicated temporary directory with no leftover profiles. The original error did not recur; the harness remains unchanged pending a decision on a bounded cleanup retry. See [cleanup retest](data/evidence/browser-cleanup-retest.txt).
 
 ## Final polish
 
