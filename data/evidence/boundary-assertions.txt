@@ -1,0 +1,8 @@
+DO
+ transit_key  |   poi_key    | distance_m | candidate | included 
+--------------+--------------+------------+-----------+----------
+ osm:node:901 | osm:node:903 |      799.9 | t         | t
+ osm:node:901 | osm:node:904 |        800 | t         | t
+ osm:node:901 | osm:node:905 |      800.1 | f         | f
+(3 rows)
+

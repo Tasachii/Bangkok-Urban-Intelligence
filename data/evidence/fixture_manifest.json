@@ -1,0 +1,27 @@
+{
+  "accepted_count": 3,
+  "batch_id": "f568e920474ddfbe9ec119599f7c4e6fe834abb4afc71c4aac1ab5c58aeb8c83",
+  "bbox": {
+    "east": 100.53,
+    "north": 13.76,
+    "south": 13.73,
+    "west": 100.5
+  },
+  "generated_at_utc": "2026-11-27T10:22:58.888886+00:00",
+  "input_count": 7,
+  "license": null,
+  "license_url": null,
+  "normalized_sha256": "ae86b1fc452559c43d9b8ee5c8221b2bdbd641a5700282329931757ae59cec1d",
+  "normalizer_sha256": "2f36784b72d60cf512d07d16b8b02498918959afe35fc7db65812ec6ba0dd042",
+  "pipeline_version": "0.2.0",
+  "quarantine_sha256": "2b77852d934db8ea36ca1cccff9a478dd68bc8bcc4aabf2d393349e35261b5ad",
+  "rejected_count": 4,
+  "retrieved_at_utc": null,
+  "source_attribution": null,
+  "source_file": "tests/fixtures/osm_fixture.json",
+  "source_generator": "offline-test-fixture",
+  "source_kind": "offline_fixture",
+  "source_sha256": "2b9d5782705e063295332ce367fd2b299d95dccdb61b3a942da0efcb03fb7ca2",
+  "source_url": null,
+  "upstream_timestamp_utc": null
+}

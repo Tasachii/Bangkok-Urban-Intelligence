@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: osm_features
+        description: One current normalized row per OSM element in the requested bounding box.
+        columns:
+          - name: feature_key
+            data_tests: [not_null, unique]
+          - name: geom
+            data_tests: [not_null]
+          - name: batch_id
+            data_tests: [not_null]
+      - name: ingestion_batches
+        description: One immutable manifest per verified content-addressed snapshot.
+        columns:
+          - name: batch_id
+            data_tests: [not_null, unique]

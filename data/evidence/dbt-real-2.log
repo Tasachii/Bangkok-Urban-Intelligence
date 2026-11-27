@@ -1,0 +1,111 @@
+docker compose --profile tools run --rm --build dbt build --profiles-dir .
+ Container bangkok-urban-intelligence-postgis-1 Running 
+ Image bangkok-urban-intelligence-dbt Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 615B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from dbt.Dockerfile
+#2 transferring dockerfile: 156B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 146B done
+#4 DONE 0.0s
+
+#5 [1/2] FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#5 DONE 0.0s
+
+#6 [2/2] RUN pip install --no-cache-dir "dbt-core==1.12.7" "dbt-postgres==1.9.0"
+#6 CACHED
+
+#7 exporting to image
+#7 exporting layers done
+#7 writing image sha256:9e5682265795c472bd1e6e78e1018fd1903d7069938c3c750f230bef363ed09f done
+#7 naming to docker.io/library/bangkok-urban-intelligence-dbt done
+#7 DONE 0.0s
+
+#8 resolving provenance for metadata file
+#8 DONE 0.0s
+ Image bangkok-urban-intelligence-dbt Built 
+ Container bangkok-urban-intelligence-postgis-1 Waiting 
+ Container bangkok-urban-intelligence-postgis-1 Healthy 
+ Container bangkok-urban-intelligence-dbt-run-b4923d1d3532 Creating 
+ Container bangkok-urban-intelligence-dbt-run-b4923d1d3532 Created 
+[0m10:25:01  Running with dbt=1.12.7
+[0m10:25:02  Registered adapter: postgres=1.9.0
+[0m10:25:02  Found 2 models, 29 data tests, 2 sources, 476 macros
+[0m10:25:02  
+[0m10:25:02  Concurrency: 2 threads (target='dev')
+[0m10:25:02  
+[0m10:25:02  1 of 31 START test assert_raw_feature_contract ................................. [RUN]
+[0m10:25:02  2 of 31 START test source_not_null_raw_ingestion_batches_batch_id .............. [RUN]
+[0m10:25:02  2 of 31 PASS source_not_null_raw_ingestion_batches_batch_id .................... [[32mPASS[0m in 0.07s]
+[0m10:25:02  3 of 31 START test source_not_null_raw_osm_features_batch_id ................... [RUN]
+[0m10:25:02  1 of 31 PASS assert_raw_feature_contract ....................................... [[32mPASS[0m in 0.08s]
+[0m10:25:02  4 of 31 START test source_not_null_raw_osm_features_feature_key ................ [RUN]
+[0m10:25:02  3 of 31 PASS source_not_null_raw_osm_features_batch_id ......................... [[32mPASS[0m in 0.07s]
+[0m10:25:02  5 of 31 START test source_not_null_raw_osm_features_geom ....................... [RUN]
+[0m10:25:02  4 of 31 PASS source_not_null_raw_osm_features_feature_key ...................... [[32mPASS[0m in 0.07s]
+[0m10:25:02  6 of 31 START test source_unique_raw_ingestion_batches_batch_id ................ [RUN]
+[0m10:25:02  6 of 31 PASS source_unique_raw_ingestion_batches_batch_id ...................... [[32mPASS[0m in 0.07s]
+[0m10:25:02  7 of 31 START test source_unique_raw_osm_features_feature_key .................. [RUN]
+[0m10:25:02  5 of 31 PASS source_not_null_raw_osm_features_geom ............................. [[32mPASS[0m in 0.09s]
+[0m10:25:02  7 of 31 PASS source_unique_raw_osm_features_feature_key ........................ [[32mPASS[0m in 0.06s]
+[0m10:25:02  8 of 31 START sql view model analytics_staging.stg_osm_features ................ [RUN]
+[0m10:25:02  8 of 31 OK created sql view model analytics_staging.stg_osm_features ........... [[32mCREATE VIEW[0m in 0.09s]
+[0m10:25:02  9 of 31 START test accepted_values_stg_osm_features_feature_type__transit__poi . [RUN]
+[0m10:25:02  10 of 31 START test assert_bangkok_sample_bounds ............................... [RUN]
+[0m10:25:03  10 of 31 PASS assert_bangkok_sample_bounds ..................................... [[32mPASS[0m in 0.07s]
+[0m10:25:03  11 of 31 START test assert_snapshot_nonempty ................................... [RUN]
+[0m10:25:03  9 of 31 PASS accepted_values_stg_osm_features_feature_type__transit__poi ....... [[32mPASS[0m in 0.07s]
+[0m10:25:03  12 of 31 START test assert_valid_geometry ...................................... [RUN]
+[0m10:25:03  11 of 31 PASS assert_snapshot_nonempty ......................................... [[32mPASS[0m in 0.06s]
+[0m10:25:03  13 of 31 START test not_null_stg_osm_features_feature_key ...................... [RUN]
+[0m10:25:03  12 of 31 PASS assert_valid_geometry ............................................ [[32mPASS[0m in 0.08s]
+[0m10:25:03  14 of 31 START test not_null_stg_osm_features_geography ........................ [RUN]
+[0m10:25:03  13 of 31 PASS not_null_stg_osm_features_feature_key ............................ [[32mPASS[0m in 0.06s]
+[0m10:25:03  15 of 31 START test unique_stg_osm_features_feature_key ........................ [RUN]
+[0m10:25:03  14 of 31 PASS not_null_stg_osm_features_geography .............................. [[32mPASS[0m in 0.07s]
+[0m10:25:03  15 of 31 PASS unique_stg_osm_features_feature_key .............................. [[32mPASS[0m in 0.08s]
+[0m10:25:03  16 of 31 START sql table model analytics_marts.fct_transit_accessibility ....... [RUN]
+[0m10:25:04  16 of 31 OK created sql table model analytics_marts.fct_transit_accessibility .. [[32mSELECT 311[0m in 1.37s]
+[0m10:25:04  17 of 31 START test assert_accessibility_metrics ............................... [RUN]
+[0m10:25:04  18 of 31 START test assert_batch_lineage ....................................... [RUN]
+[0m10:25:04  17 of 31 PASS assert_accessibility_metrics ..................................... [[32mPASS[0m in 0.07s]
+[0m10:25:04  19 of 31 START test assert_spatial_join ........................................ [RUN]
+[0m10:25:04  18 of 31 PASS assert_batch_lineage ............................................. [[32mPASS[0m in 0.10s]
+[0m10:25:04  20 of 31 START test assert_transit_grain ....................................... [RUN]
+[0m10:25:04  20 of 31 PASS assert_transit_grain ............................................. [[32mPASS[0m in 0.08s]
+[0m10:25:04  21 of 31 START test not_null_fct_transit_accessibility_batch_id ................ [RUN]
+[0m10:25:04  21 of 31 PASS not_null_fct_transit_accessibility_batch_id ...................... [[32mPASS[0m in 0.06s]
+[0m10:25:04  22 of 31 START test not_null_fct_transit_accessibility_education_count ......... [RUN]
+[0m10:25:04  22 of 31 PASS not_null_fct_transit_accessibility_education_count ............... [[32mPASS[0m in 0.06s]
+[0m10:25:04  23 of 31 START test not_null_fct_transit_accessibility_food_count .............. [RUN]
+[0m10:25:04  23 of 31 PASS not_null_fct_transit_accessibility_food_count .................... [[32mPASS[0m in 0.06s]
+[0m10:25:04  24 of 31 START test not_null_fct_transit_accessibility_healthcare_count ........ [RUN]
+[0m10:25:05  24 of 31 PASS not_null_fct_transit_accessibility_healthcare_count .............. [[32mPASS[0m in 0.06s]
+[0m10:25:05  25 of 31 START test not_null_fct_transit_accessibility_poi_count ............... [RUN]
+[0m10:25:05  25 of 31 PASS not_null_fct_transit_accessibility_poi_count ..................... [[32mPASS[0m in 0.06s]
+[0m10:25:05  26 of 31 START test not_null_fct_transit_accessibility_public_service_count .... [RUN]
+[0m10:25:05  26 of 31 PASS not_null_fct_transit_accessibility_public_service_count .......... [[32mPASS[0m in 0.08s]
+[0m10:25:05  27 of 31 START test not_null_fct_transit_accessibility_radius_m ................ [RUN]
+[0m10:25:05  27 of 31 PASS not_null_fct_transit_accessibility_radius_m ...................... [[32mPASS[0m in 0.08s]
+[0m10:25:05  28 of 31 START test not_null_fct_transit_accessibility_recreation_count ........ [RUN]
+[0m10:25:05  28 of 31 PASS not_null_fct_transit_accessibility_recreation_count .............. [[32mPASS[0m in 0.07s]
+[0m10:25:05  29 of 31 START test not_null_fct_transit_accessibility_shopping_count .......... [RUN]
+[0m10:25:05  29 of 31 PASS not_null_fct_transit_accessibility_shopping_count ................ [[32mPASS[0m in 0.06s]
+[0m10:25:05  30 of 31 START test not_null_fct_transit_accessibility_transit_feature_key ..... [RUN]
+[0m10:25:05  30 of 31 PASS not_null_fct_transit_accessibility_transit_feature_key ........... [[32mPASS[0m in 0.06s]
+[0m10:25:05  31 of 31 START test unique_fct_transit_accessibility_transit_feature_key ....... [RUN]
+[0m10:25:05  31 of 31 PASS unique_fct_transit_accessibility_transit_feature_key ............. [[32mPASS[0m in 0.06s]
+[0m10:25:07  19 of 31 PASS assert_spatial_join .............................................. [[32mPASS[0m in 2.85s]
+[0m10:25:07  
+[0m10:25:07  Finished running 1 table model, 29 data tests, 1 view model in 0 hours 0 minutes and 5.21 seconds (5.21s).
+[0m10:25:07  
+[0m10:25:07  [32mCompleted successfully[0m
+[0m10:25:07  
+[0m10:25:07  Done. PASS=31 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=31

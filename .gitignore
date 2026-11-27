@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dbt/target/
+dbt/logs/
+data/raw/*.json
+data/processed/*.jsonl
+
+# Local build/installation traces; curated test evidence is documented in DEV_HANDOFF.md.
+data/evidence/build.log
+data/evidence/install.log
+data/evidence/*-build.log
+data/evidence/*rebuild.log
+
+# dbt local anonymous user metadata
+dbt/.user.yml

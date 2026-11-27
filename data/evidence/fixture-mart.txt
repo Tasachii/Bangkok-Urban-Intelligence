@@ -1,0 +1,5 @@
+ transit_feature_key |   transit_name   | latitude | longitude |                             batch_id                             | radius_m | poi_count | healthcare_count | education_count | food_count | shopping_count | public_service_count | recreation_count | nearest_poi_distance_m 
+---------------------+------------------+----------+-----------+------------------------------------------------------------------+----------+-----------+------------------+-----------------+------------+----------------+----------------------+------------------+------------------------
+ osm:node:101        | Fixture bus stop |  13.7441 |  100.5152 | f568e920474ddfbe9ec119599f7c4e6fe834abb4afc71c4aac1ab5c58aeb8c83 |      800 |         2 |                1 |               1 |          0 |              0 |                    0 |                0 |                  131.9
+(1 row)
+

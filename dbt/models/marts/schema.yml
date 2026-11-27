@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: fct_transit_accessibility
+    description: >-
+      One row per transit feature with counts of OSM POIs within an 800 m geodesic radius.
+      This is a proximity indicator, not a walk-network time or an objective livability score.
+    columns:
+      - name: transit_feature_key
+        data_tests: [not_null, unique]
+      - name: radius_m
+        data_tests: [not_null]
+      - name: poi_count
+        data_tests: [not_null]
+      - name: healthcare_count
+        data_tests: [not_null]
+      - name: education_count
+        data_tests: [not_null]
+      - name: food_count
+        data_tests: [not_null]
+      - name: shopping_count
+        data_tests: [not_null]
+      - name: public_service_count
+        data_tests: [not_null]
+      - name: recreation_count
+        data_tests: [not_null]
+      - name: batch_id
+        data_tests: [not_null]

@@ -1,0 +1,49 @@
+PYTHONPATH=src .venv/bin/python -m pytest -q
+.......FF..........s                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_failed_manifest_destination_preserves_entire_previous_batch _______
+
+tmp_path = PosixPath('/private/var/folders/hy/dnw3yd5d52x2rkp8s9rh5r5r0000gn/T/pytest-of-tasachi/pytest-35/test_failed_manifest_destinati0')
+
+    def test_failed_manifest_destination_preserves_entire_previous_batch(tmp_path):
+        import pytest
+    
+        paths = [tmp_path / name for name in ("out.jsonl", "q.jsonl", "manifest.json")]
+        run_ingestion(FIXTURE, *paths, BOUNDED_AREA)
+        before = [p.read_bytes() for p in paths]
+        blocked = tmp_path / "blocked"
+        blocked.mkdir()
+        boundary = FIXTURE.with_name("radius_boundary.json")
+        with pytest.raises(OSError):
+            run_ingestion(boundary, paths[0], paths[1], blocked, BOUNDED_AREA)
+>       assert [p.read_bytes() for p in paths] == before
+E       assert [b'{"category...fb7ca2"\n}\n'] == [b'{"category...fb7ca2"\n}\n']
+E         
+E         At index 0 diff: b'{"category": "public_transport", "feature_key": "osm:node:901", "feature_type": "transit", "latitude": 13.744, "longitude": 100.515, "name": null, "osm_id": 901, "osm_type": "node", "tags": {"highway": "bus_stop"}}\n{"category": "public_transport", "feature_key": "osm:node:902", "feature_type": "transit", "latitude": 13.7301, "longitude": 100.5001, "name": null, "osm_id": 902, "osm_type": "node", "tags": {"highway": "bus_stop"}}\n{"category": "food", "feature_key": "osm:node:903", "feature_type": "poi", "latitude": 13.74399988913375, "longitude": 100....
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/test_ingest.py:133: AssertionError
+________ test_batch_metadata_is_stable_and_distinguishes_upstream_time _________
+
+tmp_path = PosixPath('/private/var/folders/hy/dnw3yd5d52x2rkp8s9rh5r5r0000gn/T/pytest-of-tasachi/pytest-35/test_batch_metadata_is_stable_0')
+
+    def test_batch_metadata_is_stable_and_distinguishes_upstream_time(tmp_path):
+        source = tmp_path / "source.json"
+        payload = json.loads(FIXTURE.read_text())
+        payload["generator"] = "Overpass API 0.7.62.11"
+        payload["osm3s"] = {"timestamp_osm_base": "2026-11-27T09:53:59Z", "copyright": "ODbL"}
+        source.write_text(json.dumps(payload))
+        paths = [tmp_path / name for name in ("out.jsonl", "q.jsonl", "manifest.json")]
+        first = run_ingestion(source, *paths, BOUNDED_AREA)
+        second = run_ingestion(source, *paths, BOUNDED_AREA)
+>       assert first["batch_id"] == second["batch_id"]
+               ^^^^^^^^^^^^^^^^^
+E       KeyError: 'batch_id'
+
+tests/test_ingest.py:145: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_ingest.py::test_failed_manifest_destination_preserves_entire_previous_batch
+FAILED tests/test_ingest.py::test_batch_metadata_is_stable_and_distinguishes_upstream_time
+2 failed, 17 passed, 1 skipped in 0.07s
+make: *** [test] Error 1

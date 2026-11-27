@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_osm_features
+    description: Valid transit and point-of-interest features normalized from bounded OSM data.
+    columns:
+      - name: feature_key
+        data_tests: [not_null, unique]
+      - name: feature_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [transit, poi]
+      - name: geography
+        data_tests: [not_null]

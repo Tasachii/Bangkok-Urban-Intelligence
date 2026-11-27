@@ -1,0 +1,24 @@
+                                                                                                                QUERY PLAN                                                                                                                
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=8944.51..8944.52 rows=1 width=8) (actual time=487.768..487.771 rows=1 loops=1)
+   Buffers: shared hit=83834
+   ->  Nested Loop  (cost=6.96..8943.87 rows=254 width=0) (actual time=76.487..480.719 rows=123556 loops=1)
+         Buffers: shared hit=83834
+         ->  Bitmap Heap Scan on osm_features t  (cost=6.69..178.91 rows=311 width=32) (actual time=1.235..1.434 rows=311 loops=1)
+               Recheck Cond: (feature_type = 'transit'::text)
+               Heap Blocks: exact=74
+               Buffers: shared hit=76
+               ->  Bitmap Index Scan on osm_features_type_category_idx  (cost=0.00..6.61 rows=311 width=0) (actual time=0.800..0.800 rows=317 loops=1)
+                     Index Cond: (feature_type = 'transit'::text)
+                     Buffers: shared hit=2
+         ->  Index Scan using osm_features_geography_gix on osm_features p  (cost=0.27..28.17 rows=1 width=32) (actual time=0.245..1.492 rows=397 loops=311)
+               Index Cond: ((geom)::geography && _st_expand((t.geom)::geography, '800.01'::double precision))
+               Filter: ((feature_type = 'poi'::text) AND st_dwithin((t.geom)::geography, (geom)::geography, '800.01'::double precision, true) AND (st_distance((t.geom)::geography, (geom)::geography, true) <= '800'::double precision))
+               Rows Removed by Filter: 173
+               Buffers: shared hit=83758
+ Planning:
+   Buffers: shared hit=332
+ Planning Time: 45.611 ms
+ Execution Time: 489.910 ms
+(20 rows)
+

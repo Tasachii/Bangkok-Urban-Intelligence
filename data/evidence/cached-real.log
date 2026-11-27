@@ -1,0 +1,7 @@
+PYTHONPATH=src .venv/bin/python -m bangkok_urban.ingest \
+		--source data/raw/osm_overpass.json \
+		--output data/processed/osm_features.jsonl \
+		--quarantine data/processed/quarantine.jsonl \
+		--manifest data/evidence/actual_manifest.json \
+		--bbox 13.73 100.50 13.76 100.53
+{"accepted_count": 2760, "batch_id": "b033729315a52b185649af6ea4c7a02a60de10da0d68671f01e5341dd9b21025", "bbox": {"east": 100.53, "north": 13.76, "south": 13.73, "west": 100.5}, "generated_at_utc": "2026-11-27T10:23:16.526228+00:00", "input_count": 2773, "license": "ODbL-1.0", "license_url": "https://www.openstreetmap.org/copyright", "normalized_sha256": "9944efd4a2bcdd24a2363620fa7c8f21e018f2b0f88bf1ecdf0b36180fde4385", "normalizer_sha256": "2f36784b72d60cf512d07d16b8b02498918959afe35fc7db65812ec6ba0dd042", "pipeline_version": "0.2.0", "quarantine_sha256": "62f90921d9fab32169106af60432c2b99cee954dc10fb05399be03b2538cc6fd", "rejected_count": 13, "retrieved_at_utc": null, "source_attribution": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.", "source_file": "data/raw/osm_overpass.json", "source_generator": "Overpass API 0.7.62.11 87bfad18", "source_kind": "actual_osm_overpass", "source_sha256": "49b5ecbad2c9ed18b49400ce5d9b4cbcb45fa39bc8e0dc5f183b4ce1f41e5a6f", "source_url": "https://overpass-api.de/api/interpreter", "upstream_timestamp_utc": "2026-11-27T09:53:59Z"}

@@ -1,0 +1,23 @@
+docker compose exec -T postgis psql -v ON_ERROR_STOP=1 -U urban -d urban -f /dev/stdin < sql/snapshot_stats.sql
+ feature_type |     category     | features 
+--------------+------------------+----------
+ poi          | education        |        1
+ poi          | healthcare       |        1
+ transit      | public_transport |        1
+(3 rows)
+
+ raw_rows | unique_keys |            raw_digest            
+----------+-------------+----------------------------------
+        3 |           3 | 84ffdd06d4693b721eedd1ad89784b05
+(1 row)
+
+ mart_rows | unique_keys | min_pois | max_pois | transit_poi_pairs | no_poi_transit |           mart_digest            
+-----------+-------------+----------+----------+-------------------+----------------+----------------------------------
+         1 |           1 |        2 |        2 |                 2 |              0 | f25cf44ffa1454577fc66f1716e9558a
+(1 row)
+
+                             batch_id                             |   source_kind   | pipeline_version | upstream_time |                          source_sha256                           |        first_loaded_at        
+------------------------------------------------------------------+-----------------+------------------+---------------+------------------------------------------------------------------+-------------------------------
+ f568e920474ddfbe9ec119599f7c4e6fe834abb4afc71c4aac1ab5c58aeb8c83 | offline_fixture | 0.2.0            |               | 2b9d5782705e063295332ce367fd2b299d95dccdb61b3a942da0efcb03fb7ca2 | 2026-11-27 10:21:47.491302+00
+(1 row)
+

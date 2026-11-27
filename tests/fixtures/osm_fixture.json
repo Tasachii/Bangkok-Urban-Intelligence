@@ -1,0 +1,47 @@
+{
+  "version": 0.6,
+  "generator": "offline-test-fixture",
+  "elements": [
+    {
+      "type": "node",
+      "id": 101,
+      "lat": 13.7441,
+      "lon": 100.5152,
+      "tags": {"public_transport": "platform", "name": "Fixture bus stop"}
+    },
+    {
+      "type": "node",
+      "id": 102,
+      "lat": 13.7450,
+      "lon": 100.5160,
+      "tags": {"amenity": "hospital", "name": "Fixture hospital"}
+    },
+    {
+      "type": "way",
+      "id": 103,
+      "center": {"lat": 13.7460, "lon": 100.5170},
+      "tags": {"amenity": "school"}
+    },
+    {
+      "type": "node",
+      "id": 101,
+      "lat": 13.7441,
+      "lon": 100.5152,
+      "tags": {"public_transport": "platform", "name": "Fixture bus stop"}
+    },
+    {
+      "type": "node",
+      "id": 104,
+      "lat": 13.9000,
+      "lon": 100.7000,
+      "tags": {"amenity": "clinic"}
+    },
+    {
+      "type": "node",
+      "id": 105,
+      "lat": 13.7440,
+      "tags": {"amenity": "pharmacy"}
+    },
+    {"type": "node", "id": 106, "lat": 13.7440, "lon": 100.5150, "tags": {}}
+  ]
+}

@@ -1,0 +1,2 @@
+PYTHONPATH=src .venv/bin/python -m ruff check src tests
+All checks passed!

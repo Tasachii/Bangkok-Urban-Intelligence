@@ -1,0 +1,51 @@
+docker compose --profile tools run --rm --build pipeline data/processed/fixture_features.jsonl --manifest data/evidence/fixture_manifest.json --quarantine data/processed/fixture_quarantine.jsonl
+ Container bangkok-urban-intelligence-postgis-1 Running 
+ Image bangkok-urban-intelligence-pipeline Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 640B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from pipeline.Dockerfile
+#2 transferring dockerfile: 206B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 146B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 282B done
+#6 DONE 0.0s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY pyproject.toml ./
+#8 CACHED
+
+#9 [4/5] COPY src ./src
+#9 CACHED
+
+#10 [5/5] RUN pip install --no-cache-dir .
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 writing image sha256:a27ac4811f2c95e95a1215ef40c47cc0318840e6c72dbcc9ff413df8e8eb8c09 done
+#11 naming to docker.io/library/bangkok-urban-intelligence-pipeline done
+#11 DONE 0.0s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image bangkok-urban-intelligence-pipeline Built 
+ Container bangkok-urban-intelligence-postgis-1 Waiting 
+ Container bangkok-urban-intelligence-postgis-1 Healthy 
+ Container bangkok-urban-intelligence-pipeline-run-6088aa7c75c8 Creating 
+ Container bangkok-urban-intelligence-pipeline-run-6088aa7c75c8 Created 
+{"loaded_count": 3}

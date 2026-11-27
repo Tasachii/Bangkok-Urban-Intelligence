@@ -1,0 +1,1 @@
+Both fixture and actual snapshots: consecutive stats files identical, including batch lineage

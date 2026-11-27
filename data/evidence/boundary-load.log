@@ -1,0 +1,84 @@
+docker compose --profile tools run --rm --build pipeline data/processed/boundary_features.jsonl --manifest data/evidence/boundary_manifest.json --quarantine data/processed/boundary_quarantine.jsonl
+ Container bangkok-urban-intelligence-postgis-1 Running 
+ Image bangkok-urban-intelligence-pipeline Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 640B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from pipeline.Dockerfile
+#2 transferring dockerfile: 206B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 1.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 146B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 23.03kB done
+#6 DONE 0.0s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY pyproject.toml ./
+#8 DONE 0.0s
+
+#9 [4/5] COPY src ./src
+#9 DONE 0.0s
+
+#10 [5/5] RUN pip install --no-cache-dir .
+#10 0.835 Processing /app
+#10 0.836   Installing build dependencies: started
+#10 2.616   Installing build dependencies: finished with status 'done'
+#10 2.617   Getting requirements to build wheel: started
+#10 2.739   Getting requirements to build wheel: finished with status 'done'
+#10 2.739   Preparing metadata (pyproject.toml): started
+#10 2.843   Preparing metadata (pyproject.toml): finished with status 'done'
+#10 3.015 Collecting certifi>=2024.8.30 (from bangkok-urban-intelligence==0.2.0)
+#10 3.157   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#10 3.239 Collecting psycopg<4,>=3.1 (from psycopg[binary]<4,>=3.1->bangkok-urban-intelligence==0.2.0)
+#10 3.284   Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
+#10 3.357 Collecting typing-extensions>=4.6 (from psycopg<4,>=3.1->psycopg[binary]<4,>=3.1->bangkok-urban-intelligence==0.2.0)
+#10 3.403   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#10 3.844 Collecting psycopg-binary==3.3.9 (from psycopg[binary]<4,>=3.1->bangkok-urban-intelligence==0.2.0)
+#10 3.916   Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (2.7 kB)
+#10 4.030 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#10 4.175 Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
+#10 4.706 Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (4.1 MB)
+#10 17.53    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.1/4.1 MB 310.7 kB/s eta 0:00:00
+#10 17.57 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#10 17.61 Building wheels for collected packages: bangkok-urban-intelligence
+#10 17.61   Building wheel for bangkok-urban-intelligence (pyproject.toml): started
+#10 17.73   Building wheel for bangkok-urban-intelligence (pyproject.toml): finished with status 'done'
+#10 17.74   Created wheel for bangkok-urban-intelligence: filename=bangkok_urban_intelligence-0.2.0-py3-none-any.whl size=9328 sha256=fefd57cee38afa27e48c38ae064112b77271a9ebb926278004b7a1fe492921a9
+#10 17.74   Stored in directory: /tmp/pip-ephem-wheel-cache-4f3xhcra/wheels/54/1b/b7/aa63e25c8f14f4f2ae7b04e6097bdecb770e455c5c1ee0a600
+#10 17.74 Successfully built bangkok-urban-intelligence
+#10 17.74 Installing collected packages: typing-extensions, psycopg-binary, certifi, psycopg, bangkok-urban-intelligence
+#10 17.90 Successfully installed bangkok-urban-intelligence-0.2.0 certifi-2026.11.20 psycopg-3.3.9 psycopg-binary-3.3.9 typing-extensions-4.16.0
+#10 17.90 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 18.10 
+#10 18.10 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#10 18.10 [notice] To update, run: pip install --upgrade pip
+#10 DONE 18.2s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.1s done
+#11 writing image sha256:a27ac4811f2c95e95a1215ef40c47cc0318840e6c72dbcc9ff413df8e8eb8c09 done
+#11 naming to docker.io/library/bangkok-urban-intelligence-pipeline done
+#11 DONE 0.1s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image bangkok-urban-intelligence-pipeline Built 
+ Container bangkok-urban-intelligence-postgis-1 Waiting 
+ Container bangkok-urban-intelligence-postgis-1 Healthy 
+ Container bangkok-urban-intelligence-pipeline-run-f12f7f68d205 Creating 
+ Container bangkok-urban-intelligence-pipeline-run-f12f7f68d205 Created 
+{"loaded_count": 5}

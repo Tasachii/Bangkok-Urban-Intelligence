@@ -1,0 +1,27 @@
+{
+  "accepted_count": 5,
+  "batch_id": "99ea04f03ecf14a1332e036ac2f29fdc050833ba97e0be43328284bf58e0161a",
+  "bbox": {
+    "east": 100.53,
+    "north": 13.76,
+    "south": 13.73,
+    "west": 100.5
+  },
+  "generated_at_utc": "2026-11-27T10:22:31.283830+00:00",
+  "input_count": 7,
+  "license": null,
+  "license_url": null,
+  "normalized_sha256": "923cd9b753f367aea7d5dc1f9e1a7424ea4b3def7d03debe0b8ed73af59e1fa0",
+  "normalizer_sha256": "2f36784b72d60cf512d07d16b8b02498918959afe35fc7db65812ec6ba0dd042",
+  "pipeline_version": "0.2.0",
+  "quarantine_sha256": "a32f86aaf1de8e4388e6056841368c6ba9960d3b0d72dd13161a4a3aa2d1e5be",
+  "rejected_count": 2,
+  "retrieved_at_utc": null,
+  "source_attribution": null,
+  "source_file": "tests/fixtures/radius_boundary.json",
+  "source_generator": "offline-test-fixture",
+  "source_kind": "offline_fixture",
+  "source_sha256": "23065a174f80058fc9c984a28213bcfd01e407d85a7cd09e12c830b1e751dcb4",
+  "source_url": null,
+  "upstream_timestamp_utc": null
+}

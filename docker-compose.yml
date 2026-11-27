@@ -1,0 +1,54 @@
+name: bangkok-urban-intelligence
+
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: urban
+      POSTGRES_USER: urban
+      POSTGRES_PASSWORD: urban_local_only
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urban -d urban"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  pipeline:
+    build:
+      context: .
+      dockerfile: docker/pipeline.Dockerfile
+    environment:
+      DATABASE_URL: postgresql://urban:urban_local_only@postgis:5432/urban
+    volumes:
+      - ./data:/app/data
+      - ./tests/fixtures:/app/fixtures:ro
+    depends_on:
+      postgis:
+        condition: service_healthy
+    profiles: ["tools"]
+
+  dbt:
+    build:
+      context: .
+      dockerfile: docker/dbt.Dockerfile
+    working_dir: /usr/app
+    environment:
+      DBT_HOST: postgis
+      DBT_USER: urban
+      DBT_PASSWORD: urban_local_only
+      DBT_DBNAME: urban
+      DBT_PORT: "5432"
+    volumes:
+      - ./dbt:/usr/app
+    depends_on:
+      postgis:
+        condition: service_healthy
+    profiles: ["tools"]
+
+volumes:
+  postgis_data:
