@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docs = path.join(root, 'docs');
-const prefix = '/bangkok-urban-intelligence/';
+const prefix = '/Bangkok-Urban-Intelligence/';
 const chromePath = process.env.CHROME_BIN || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'chromium');
 const screenshots = process.argv.includes('--screenshots');
 const profile = await mkdtemp(path.join(tmpdir(), 'bangkok-dashboard-'));

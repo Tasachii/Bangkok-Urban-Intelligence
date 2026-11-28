@@ -2,7 +2,7 @@
 
 An interactive map of Bangkok’s 50 districts that shows where public transport and everyday places are concentrated. Compare districts by the number of mapped transit points, healthcare and education facilities, shops and other places, then explore how close those places are to transit. The dashboard runs in the browser using saved OpenStreetMap data, without an account, API key or live database.
 
-**Try it now:** [Bangkok district atlas](https://tasachii.github.io/bangkok-urban-intelligence/) · [Original central Bangkok sample](https://tasachii.github.io/bangkok-urban-intelligence/sample.html)
+**Try it now:** [Bangkok district atlas](https://tasachii.github.io/Bangkok-Urban-Intelligence/) · [Original central Bangkok sample](https://tasachii.github.io/Bangkok-Urban-Intelligence/sample.html)
 
 ![Bangkok district map, selected district details and ranked comparison](docs/citywide/images/desktop.png)
 
@@ -161,7 +161,7 @@ Run these commands from the activated Python environment. The browser checks req
 
 The opt-in PostGIS integration test replaces the original sample data with test snapshots; reload the intended sample and rebuild dbt afterward. The citywide dbt build passed five models and 28 data tests twice against the actual Thailand PBF, with identical raw and mart fingerprints.
 
-[GitHub Actions](https://github.com/tasachii/bangkok-urban-intelligence/actions) runs offline tests, lint, the sample fixture through PostGIS and dbt, and checks both public data contracts without downloading the large PBF. An optional manual CI run can fetch a fresh bounded Overpass response and check a temporary sample export; it does not publish new data. See [the workflow](.github/workflows/ci.yml) and [recorded test results](data/evidence/README.md) for details.
+[GitHub Actions](https://github.com/Tasachii/Bangkok-Urban-Intelligence/actions) runs offline tests, lint, the sample fixture through PostGIS and dbt, and checks both public data contracts without downloading the large PBF. An optional manual CI run can fetch a fresh bounded Overpass response and check a temporary sample export; it does not publish new data. See [the workflow](.github/workflows/ci.yml) and [recorded test results](data/evidence/README.md) for details.
 
 ## Data sources and limitations
 

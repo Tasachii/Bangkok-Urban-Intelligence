@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const docs=path.join(root,'docs/citywide');
-const sitePrefix='/bangkok-urban-intelligence/';
+const sitePrefix='/Bangkok-Urban-Intelligence/';
 const prefix=`${sitePrefix}citywide/`;
 const browser=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'chromium');
 const profile=await mkdtemp(path.join(tmpdir(),'bangkok-citywide-'));
@@ -20,7 +20,7 @@ const failures=[];
 const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if([sitePrefix,`${sitePrefix}index.html`].includes(url.pathname)){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(await readFile(path.join(root,'docs/index.html')));return;}
-  if(url.pathname==='/bangkok-urban-intelligence/favicon.ico'){res.writeHead(200,{'Content-Type':'image/x-icon'}).end(await readFile(path.join(root,'docs/favicon.ico')));return;}
+  if(url.pathname==='/Bangkok-Urban-Intelligence/favicon.ico'){res.writeHead(200,{'Content-Type':'image/x-icon'}).end(await readFile(path.join(root,'docs/favicon.ico')));return;}
   const file=url.pathname.startsWith(prefix)&&allowed.get(url.pathname.slice(prefix.length));
   if(!file){failures.push(url.pathname);res.writeHead(404).end();return;}
   res.writeHead(200,{'Content-Type':`${file[1]}; charset=utf-8`}).end(await readFile(path.join(docs,file[0])));
